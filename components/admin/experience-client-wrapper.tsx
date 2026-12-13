@@ -1,11 +1,11 @@
 // components/admin/experience-client-wrapper.tsx
 'use client';
 
-import React, { useState, useTransition } from 'react';
+import React, { useMemo, useState } from 'react';
 import Link from 'next/link';
 import { ExperienceItem } from '@/types/credentials';
 import { deleteExperienceAction } from '@/app/admin/experience/actions';
-import { ExperienceDialog } from '@/components/admin/experience-dialog';
+import { ExperienceDialog, CompanyPrefill } from '@/components/admin/experience-dialog';
 import { DeleteConfirmDialog } from '@/components/admin/delete-confirm-dialog';
 import { toast } from 'sonner';
 import { formatExperienceDate } from '@/lib/utils';
@@ -18,11 +18,14 @@ import {
   TableRow,
 } from '@/components/ui/table';
 import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Plus, Edit2, Eye } from 'lucide-react';
+import { Plus, Edit2, Eye, GitBranch } from 'lucide-react';
 
 interface ExperienceClientWrapperProps {
   experiences: ExperienceItem[];
+}
+
+function normalizeOrgKey(val?: string | null): string {
+  return (val || '').trim().toLowerCase().replace(/\s+/g, ' ');
 }
 
 export function ExperienceClientWrapper({
@@ -30,9 +33,20 @@ export function ExperienceClientWrapper({
 }: ExperienceClientWrapperProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [editingExp, setEditingExp] = useState<ExperienceItem | null>(null);
+  const [prefillCompany, setPrefillCompany] = useState<CompanyPrefill | null>(null);
 
   // All entries in experiences table are work history
   const workExperiences = experiences;
+
+  const orgRoleCounts = useMemo(() => {
+    const counts = new Map<string, number>();
+    for (const item of workExperiences) {
+      const key = normalizeOrgKey(item.organization);
+      if (!key) continue;
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return counts;
+  }, [workExperiences]);
 
   const handleDelete = async (id: string, role: string) => {
     try {
@@ -59,6 +73,7 @@ export function ExperienceClientWrapper({
           size="sm"
           onClick={() => {
             setEditingExp(null);
+            setPrefillCompany(null);
             setDialogOpen(true);
           }}
           className="font-mono text-xs cursor-pointer"
@@ -105,8 +120,14 @@ export function ExperienceClientWrapper({
                           {exp.role}
                         </Link>
                       </div>
-                      <div className="text-[11px] font-mono text-muted flex items-center gap-1.5">
+                      <div className="text-[11px] font-mono text-muted flex flex-wrap items-center gap-1.5">
                         <span className="text-foreground/80">{exp.organization}</span>
+                        {(orgRoleCounts.get(normalizeOrgKey(exp.organization)) || 0) > 1 && (
+                          <span className="inline-flex items-center gap-1 px-1.5 py-0.2 rounded bg-accent/10 border border-accent/20 text-[10px] text-accent-strong dark:text-blue-400 font-semibold">
+                            <GitBranch className="w-2.5 h-2.5" />
+                            Grouped ({orgRoleCounts.get(normalizeOrgKey(exp.organization))} roles)
+                          </span>
+                        )}
                         {(exp.industry || exp.location) && (
                           <>
                             <span className="text-border">·</span>
@@ -132,6 +153,26 @@ export function ExperienceClientWrapper({
                   <TableCell className="text-right">
                     <div className="flex items-center justify-end gap-1">
                       <Button
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setEditingExp(null);
+                          setPrefillCompany({
+                            organization: exp.organization,
+                            industry: exp.industry || exp.location || '',
+                            organization_url: exp.organization_url || '',
+                            priority: exp.priority ?? 1,
+                          });
+                          setDialogOpen(true);
+                        }}
+                        className="h-8 px-2 font-mono text-[11px] text-muted hover:text-accent dark:hover:text-blue-400 cursor-pointer"
+                        title={`Add another role / promotion at ${exp.organization}`}
+                      >
+                        <Plus className="w-3 h-3 mr-0.5" />
+                        Role
+                      </Button>
+
+                      <Button
                         asChild
                         variant="ghost"
                         size="sm"
@@ -148,6 +189,7 @@ export function ExperienceClientWrapper({
                         size="sm"
                         onClick={() => {
                           setEditingExp(exp);
+                          setPrefillCompany(null);
                           setDialogOpen(true);
                         }}
                         className="h-8 w-8 p-0 cursor-pointer"
@@ -174,6 +216,8 @@ export function ExperienceClientWrapper({
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         experience={editingExp}
+        prefillCompany={prefillCompany}
+        existingExperiences={workExperiences}
       />
     </div>
   );

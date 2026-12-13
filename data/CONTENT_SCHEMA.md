@@ -15,11 +15,11 @@ Contains personal identity, hero section copy, navigation, academic education, c
   - `statusLabel`: Current availability indicator.
 - `hero`: Greetings array, headline, eyebrow, avatar path, description, and primary CTA.
 - `navigation`: Array of `{ label, href }` top navigation items.
-- `about`: Biographical narrative paragraphs, focus bullet points, and role summary.
+- `about`: Biographical narrative (`description`, `paragraphs`), section `heading` & `subheading`, `status` subtitle, engineering `focus` list (`focusSubtitle`, `focusFooter`), and `currentRole` fallback metadata (`badgeLabel`, `role`, `organization`, `period`, `summary`, `url`, `footerLabel`).
 - `education`: Array of academic credentials (`institution`, `program`, `startDate`, `endDate`, `gpa`, `achievements`, `note`).
 - `contact`: Official links for `email`, `github`, `linkedin`, and `cv`.
 - `velocityScroll`: Array of uppercase strings displayed in the hero velocity ticker marquee.
-- `spotify`: Headphone Check and live Spotify configuration via Lanyard Discord activity (`discordUserId`, `tagline`, `lore`, `defaultTrack`, `playlistUrl`).
+- `spotify`: Headphone Check and live Spotify configuration via ListenBrainz (`listenbrainzUsername`, `tagline`, `lore`, `defaultTrack`, `playlistUrl`).
 
 ---
 

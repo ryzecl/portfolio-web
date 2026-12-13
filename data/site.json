@@ -47,18 +47,30 @@
   ],
   "about": {
     "name": "Ferry Noer Hendriawan",
-    "status": "Information System Student - Freelancer",
-    "description": "I’m an Information Systems student at Horizon University Indonesia, a participant in the Artificial Intelligence learning path at GDGOC Widyatama 2025, and co-founder of JDNirwana, a software development agency. As a Full-Stack Developer, I build web applications, analyze client requirements, and translate business needs into practical digital solutions.",
-    "heading": "Software, systems, and real-world needs.",
+    "status": "Information Systems · Software Developer",
+    "description": "I am an Information Systems student and Full-Stack Developer focused on building practical web and mobile applications. I work with a structured, spec-driven approach: clarifying requirements, planning database schemas and API contracts before writing code, and delivering clean, maintainable software that solves everyday operational needs.",
+    "heading": "Software, Systems & Real-World Needs",
+    "subheading": "Connecting structured system specifications with practical web and mobile software development.",
     "paragraphs": [
-      "I’m an Information Systems student at Horizon University Indonesia, a participant in the Artificial Intelligence learning path at GDGOC Widyatama 2025, and co-founder of JDNirwana, a software development agency. As a Full-Stack Developer, I build web applications, analyze client requirements, and translate business needs into practical digital solutions."
+      "I am an Information Systems student and Full-Stack Developer focused on building practical web and mobile applications. I work with a structured, spec-driven approach: clarifying requirements, planning database schemas and API contracts before writing code, and delivering clean, maintainable software that solves everyday operational needs."
     ],
     "focus": [
-      "Full-stack web development",
-      "Backend & API architecture",
-      "Database design & modeling",
-      "Practical problem-solving"
-    ]
+      "Spec-driven development workflow",
+      "Full-stack web & mobile apps",
+      "REST API & backend logic",
+      "Relational database modeling"
+    ],
+    "focusSubtitle": "Core software engineering habits",
+    "focusFooter": "Structured Specs & Clean Code",
+    "currentRole": {
+      "badgeLabel": "Current Role",
+      "role": "Co-founder · Full-Stack Developer",
+      "organization": "JDNirwana",
+      "period": "2026 - Present",
+      "summary": "Building full-stack web applications, structuring relational databases, and translating client specifications into maintainable software.",
+      "url": "https://nirwana.biz.id",
+      "footerLabel": "Open to internship opportunities"
+    }
   },
   "education": [
     {
@@ -104,7 +116,7 @@
     "FULLSTACK DEVELOPER"
   ],
   "spotify": {
-    "lastfmUsername": "donjuannn18",
+    "listenbrainzUsername": "",
     "tagline": "NOW PLAYING",
     "lore": "Kalau lagi senggang, intip apa yang lagi nemenin gw ngoding.",
     "defaultTrack": {

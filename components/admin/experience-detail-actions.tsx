@@ -6,10 +6,10 @@ import { useRouter } from 'next/navigation';
 import { toast } from 'sonner';
 import { ExperienceItem } from '@/types/credentials';
 import { deleteExperienceAction } from '@/app/admin/experience/actions';
-import { ExperienceDialog } from '@/components/admin/experience-dialog';
+import { ExperienceDialog, CompanyPrefill } from '@/components/admin/experience-dialog';
 import { DeleteConfirmDialog } from '@/components/admin/delete-confirm-dialog';
 import { Button } from '@/components/ui/button';
-import { Edit2 } from 'lucide-react';
+import { Edit2, Plus } from 'lucide-react';
 
 interface ExperienceDetailActionsProps {
   experience: ExperienceItem;
@@ -17,6 +17,7 @@ interface ExperienceDetailActionsProps {
 
 export function ExperienceDetailActions({ experience }: ExperienceDetailActionsProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [addRoleMode, setAddRoleMode] = useState(false);
   const router = useRouter();
 
   const handleDelete = async () => {
@@ -35,11 +36,27 @@ export function ExperienceDetailActions({ experience }: ExperienceDetailActionsP
 
   return (
     <>
-      <div className="flex items-center gap-2">
+      <div className="flex flex-wrap items-center gap-2">
         <Button
           variant="outline"
           size="sm"
-          onClick={() => setDialogOpen(true)}
+          onClick={() => {
+            setAddRoleMode(true);
+            setDialogOpen(true);
+          }}
+          className="font-mono text-xs cursor-pointer"
+        >
+          <Plus className="w-3.5 h-3.5 mr-1.5" />
+          Add Role at {experience.organization}
+        </Button>
+
+        <Button
+          variant="outline"
+          size="sm"
+          onClick={() => {
+            setAddRoleMode(false);
+            setDialogOpen(true);
+          }}
           className="font-mono text-xs cursor-pointer"
         >
           <Edit2 className="w-3.5 h-3.5 mr-1.5" />
@@ -59,7 +76,18 @@ export function ExperienceDetailActions({ experience }: ExperienceDetailActionsP
       <ExperienceDialog
         open={dialogOpen}
         onOpenChange={setDialogOpen}
-        experience={experience}
+        experience={addRoleMode ? null : experience}
+        prefillCompany={
+          addRoleMode
+            ? ({
+                organization: experience.organization,
+                industry: experience.industry || experience.location || '',
+                organization_url: experience.organization_url || '',
+                priority: experience.priority ?? 1,
+              } satisfies CompanyPrefill)
+            : null
+        }
+        existingExperiences={[experience]}
       />
     </>
   );

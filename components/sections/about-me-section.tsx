@@ -1,17 +1,18 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { SiteIdentity, ContactData, AboutData, EducationItem, ExperienceItem } from '@/lib/types';
+import { formatExperienceDate } from '@/lib/utils';
 import {
   ArrowRight,
   ArrowUpRight,
+  Briefcase,
+  Code2,
   FileText,
   Mail,
   Layers,
-  Sparkles,
   Move3d,
 } from 'lucide-react';
 import gsap from 'gsap';
@@ -131,23 +132,65 @@ export function AboutMeSection({
   }, []);
 
   const name = about?.name || identity.name;
+  const statusSubtitle = about?.status || identity.title || 'Information Systems · Software Developer';
+  const sectionSubheading =
+    about?.subheading ||
+    'Connecting structured system specifications with practical web and mobile software development.';
   const description =
     about?.description ||
     about?.paragraphs?.[0] ||
-    'I’m an Information Systems student at Horizon University Indonesia, a participant in the Artificial Intelligence learning path at GDGOC Widyatama 2025, and co-founder of JDNirwana, a software development agency. As a Full-Stack Developer, I build web applications, analyze client requirements, and translate business needs into practical digital solutions.';
+    'I am an Information Systems student and Full-Stack Developer focused on building practical web and mobile applications. I work with a structured, spec-driven approach: clarifying requirements, planning database schemas and API contracts before writing code, and delivering clean, maintainable software that solves everyday operational needs.';
 
-  const currentRole = experience?.role || 'Full-Stack Developer';
-  const currentOrg = experience?.organization || 'JDNirwana';
-  const currentUrl = experience?.url || 'nirwana.biz.id';
-  const formattedUrl = currentUrl.startsWith('http') ? currentUrl : `https://${currentUrl}`;
+  const isCurrentRole = experience ? Boolean(experience.current) : true;
+  const roleBadgeLabel =
+    about?.currentRole?.badgeLabel || (isCurrentRole ? 'Current Role' : 'Recent Role');
+  const currentRole =
+    experience?.role || about?.currentRole?.role || 'Full-Stack Developer';
+  const currentOrg =
+    experience?.organization || about?.currentRole?.organization || '';
+
+  const startFormatted = formatExperienceDate(experience?.startDate);
+  const endFormatted =
+    experience?.current || !experience?.endDate
+      ? 'Present'
+      : formatExperienceDate(experience?.endDate);
+  const computedPeriod = startFormatted
+    ? `${startFormatted} - ${endFormatted}`
+    : '';
+  const rolePeriod = computedPeriod || about?.currentRole?.period || '';
+  const roleMetaLine = [currentOrg, rolePeriod].filter(Boolean).join(' · ');
+
+  const rawUrl = experience
+    ? experience.url ||
+      (experience.organization === about?.currentRole?.organization
+        ? about?.currentRole?.url
+        : '')
+    : about?.currentRole?.url;
+  const trimmedUrl = rawUrl?.trim() || '';
+  const formattedUrl = trimmedUrl
+    ? trimmedUrl.startsWith('http')
+      ? trimmedUrl
+      : `https://${trimmedUrl}`
+    : '';
+
+  const roleSummary =
+    experience?.summary ||
+    about?.currentRole?.summary ||
+    'Building full-stack web applications, structuring relational databases, and translating client specifications into maintainable software.';
+  const roleFooterLabel =
+    identity.statusLabel ||
+    about?.currentRole?.footerLabel ||
+    'Open to internship opportunities';
 
   const defaultFocus = [
+    'Spec-driven development workflow',
     'Full-stack web & mobile apps',
-    'Backend & REST API architecture',
-    'Relational database design',
-    'Business process optimization',
+    'REST API & backend logic',
+    'Relational database modeling',
   ];
   const focusAreas = about?.focus && about.focus.length > 0 ? about.focus : defaultFocus;
+  const focusSubtitle = about?.focusSubtitle || 'Core software engineering habits';
+  const focusFooter = about?.focusFooter || 'Structured Specs & Clean Code';
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -209,7 +252,7 @@ export function AboutMeSection({
           </div>
 
           <p className="text-xs sm:text-sm text-muted max-w-sm md:text-right leading-relaxed text-pretty">
-            Bridging structured information systems with production-grade fullstack web and mobile engineering.
+            {sectionSubheading}
           </p>
         </div>
 
@@ -225,14 +268,13 @@ export function AboutMeSection({
               <div className="space-y-5">
                 <div className="flex items-center justify-between gap-3 flex-wrap">
                   <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface-raised border border-border text-xs text-muted">
-                    <span className="w-2 h-2 rounded-full bg-accent animate-pulse" />
                     <span className="font-semibold text-foreground">{name}</span>
-                    <span className="text-border">|</span>
-                    <span>Horizon University & JDNirwana</span>
+                    <span className="text-border" aria-hidden="true">/</span>
+                    <span>{statusSubtitle}</span>
                   </div>
 
                   <span className="text-xs text-muted">
-                    Based in Indonesia (GMT+7)
+                    Based in {identity.location || 'Indonesia'} (GMT+7)
                   </span>
                 </div>
 
@@ -244,14 +286,14 @@ export function AboutMeSection({
               {/* Bottom Actions & Socials inside Narrative Card */}
               <div className="pt-6 mt-6 border-t border-border/50 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 {/* Social Connect Icons */}
-                <div className="flex items-center gap-2">
+                <div className="flex items-center gap-2.5">
                   {contact.github && (
                     <a
                       href={contact.github}
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="GitHub Profile"
-                      className="w-9 h-9 rounded-xl bg-surface-raised border border-border/80 flex items-center justify-center text-muted hover:text-foreground hover:border-accent transition-colors"
+                      className="w-11 h-11 rounded-xl bg-surface-raised border border-border/80 flex items-center justify-center text-muted hover:text-foreground hover:border-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <GitHubIcon />
                     </a>
@@ -262,7 +304,7 @@ export function AboutMeSection({
                       target="_blank"
                       rel="noopener noreferrer"
                       aria-label="LinkedIn Profile"
-                      className="w-9 h-9 rounded-xl bg-surface-raised border border-border/80 flex items-center justify-center text-muted hover:text-foreground hover:border-accent transition-colors"
+                      className="w-11 h-11 rounded-xl bg-surface-raised border border-border/80 flex items-center justify-center text-muted hover:text-foreground hover:border-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <LinkedInIcon />
                     </a>
@@ -271,7 +313,7 @@ export function AboutMeSection({
                     <a
                       href={`mailto:${contact.email}`}
                       aria-label="Send Email"
-                      className="w-9 h-9 rounded-xl bg-surface-raised border border-border/80 flex items-center justify-center text-muted hover:text-foreground hover:border-accent transition-colors"
+                      className="w-11 h-11 rounded-xl bg-surface-raised border border-border/80 flex items-center justify-center text-muted hover:text-foreground hover:border-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
                       <Mail className="w-4 h-4" />
                     </a>
@@ -279,21 +321,21 @@ export function AboutMeSection({
                 </div>
 
                 {/* CTAs */}
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-3">
                   {contact.cv && (
                     <a
                       href={contact.cv}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-surface-raised border border-border hover:border-accent/60 text-xs font-semibold text-foreground transition-all duration-200 shadow-2xs"
+                      className="inline-flex items-center justify-center min-h-11 gap-2 px-4 py-2.5 rounded-xl bg-surface-raised border border-border hover:border-accent/60 text-xs font-semibold text-foreground transition-all duration-200 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                     >
-                      <FileText className="w-3.5 h-3.5 text-accent" />
-                      <span>Resume</span>
+                      <FileText className="w-3.5 h-3.5 text-accent dark:text-blue-400" />
+                      <span>View Resume</span>
                     </a>
                   )}
                   <Link
                     href="#contact"
-                    className="inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-foreground text-background hover:bg-accent hover:text-white text-xs font-semibold transition-all duration-200 shadow-2xs"
+                    className="inline-flex items-center justify-center min-h-11 gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background hover:bg-accent hover:text-white text-xs font-semibold transition-all duration-200 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <span>Get in Touch</span>
                     <ArrowRight className="w-3.5 h-3.5" />
@@ -302,72 +344,95 @@ export function AboutMeSection({
               </div>
             </div>
 
-            {/* Bottom Row: Agency Venture + Engineering Pillars Subgrid */}
+            {/* Bottom Row: Current Role + Engineering Pillars Subgrid */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5 sm:gap-6">
-              {/* Card A: Co-Founder Venture */}
+              {/* Card A: Current Role */}
               <div className="group rounded-2xl bg-surface border border-border hover:border-accent/40 transition-all duration-300 p-5 sm:p-6 flex flex-col justify-between">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-accent uppercase tracking-wider px-2 py-0.5 rounded-md bg-accent/10 border border-accent/20">
-                      Agency Venture
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-accent-strong dark:text-blue-400 uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-accent/10 border border-accent/20">
+                      {roleBadgeLabel}
                     </span>
-                    <a
-                      href={formattedUrl}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="w-7 h-7 rounded-full bg-surface-raised border border-border flex items-center justify-center text-muted hover:text-accent hover:border-accent/50 transition-colors"
-                      aria-label={`Visit ${currentOrg}`}
-                    >
-                      <ArrowUpRight className="w-3.5 h-3.5" />
-                    </a>
+                    {formattedUrl ? (
+                      <a
+                        href={formattedUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="relative w-8 h-8 after:content-[''] after:absolute after:-inset-2 rounded-full bg-surface-raised border border-border flex items-center justify-center text-muted hover:text-accent dark:hover:text-blue-400 hover:border-accent/50 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                        aria-label={`Visit ${currentOrg || 'organization'} website`}
+                      >
+                        <ArrowUpRight className="w-3.5 h-3.5" />
+                      </a>
+                    ) : (
+                      <Briefcase
+                        className="w-4 h-4 text-accent dark:text-blue-400 shrink-0"
+                        aria-hidden="true"
+                      />
+                    )}
                   </div>
                   <div>
-                    <h4 className="text-base font-bold text-foreground">
-                      {currentOrg}
-                    </h4>
-                    <p className="text-xs text-muted font-medium mt-0.5">
+                    <h3 className="text-base font-bold text-foreground leading-snug">
                       {currentRole}
-                    </p>
+                    </h3>
+                    {roleMetaLine && (
+                      <p className="text-xs text-muted font-medium mt-0.5">
+                        {roleMetaLine}
+                      </p>
+                    )}
                   </div>
-                  <p className="text-xs text-muted leading-relaxed">
-                    Co-founded software agency crafting custom web applications, client solutions, and business automation.
-                  </p>
+                  {roleSummary && (
+                    <p className="text-xs text-muted leading-relaxed line-clamp-3">
+                      {roleSummary}
+                    </p>
+                  )}
                 </div>
                 <div className="pt-3 mt-3 border-t border-border/50 text-[11px] text-muted flex items-center gap-1.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500" />
-                  <span>Active Client Operations</span>
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-emerald-500 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{roleFooterLabel}</span>
                 </div>
               </div>
 
               {/* Card B: Core Engineering Focus */}
               <div className="group rounded-2xl bg-surface border border-border hover:border-accent/40 transition-all duration-300 p-5 sm:p-6 flex flex-col justify-between">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-semibold text-muted uppercase tracking-wider px-2 py-0.5 rounded-md bg-surface-raised border border-border">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-[11px] font-semibold text-muted uppercase tracking-wider px-2.5 py-0.5 rounded-md bg-surface-raised border border-border">
                       Core Focus
                     </span>
-                    <Layers className="w-4 h-4 text-accent" />
+                    <Layers
+                      className="w-4 h-4 text-accent dark:text-blue-400 shrink-0"
+                      aria-hidden="true"
+                    />
                   </div>
                   <div>
-                    <h4 className="text-base font-bold text-foreground">
+                    <h3 className="text-base font-bold text-foreground leading-snug">
                       Engineering Pillars
-                    </h4>
+                    </h3>
                     <p className="text-xs text-muted font-medium mt-0.5">
-                      Primary development disciplines
+                      {focusSubtitle}
                     </p>
                   </div>
                   <div className="space-y-1.5">
                     {focusAreas.map((focus) => (
                       <div key={focus} className="flex items-center gap-2 text-xs text-foreground/85">
-                        <span className="w-1.5 h-1.5 rounded-full bg-accent/80 shrink-0" />
+                        <span
+                          className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-blue-400 shrink-0"
+                          aria-hidden="true"
+                        />
                         <span className="truncate">{focus}</span>
                       </div>
                     ))}
                   </div>
                 </div>
                 <div className="pt-3 mt-3 border-t border-border/50 text-[11px] text-muted flex items-center gap-1.5">
-                  <Sparkles className="w-3 h-3 text-accent" />
-                  <span>Architecture & Modeling</span>
+                  <Code2
+                    className="w-3.5 h-3.5 text-accent dark:text-blue-400 shrink-0"
+                    aria-hidden="true"
+                  />
+                  <span className="truncate">{focusFooter}</span>
                 </div>
               </div>
             </div>
@@ -382,11 +447,14 @@ export function AboutMeSection({
               {/* Top Pass Header */}
               <div className="flex items-center justify-between gap-2 z-10">
                 <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded-md bg-surface-raised border border-border text-[11px] font-medium text-foreground">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" />
+                  <span
+                    className="w-1.5 h-1.5 rounded-full bg-accent dark:bg-blue-400"
+                    aria-hidden="true"
+                  />
                   <span>Interactive ID Pass</span>
                 </div>
                 <div className="inline-flex items-center gap-1.5 text-[11px] text-muted bg-surface-raised/70 border border-border/60 px-2 py-1 rounded-md select-none">
-                  <Move3d className="w-3 h-3 text-accent" />
+                  <Move3d className="w-3 h-3 text-accent dark:text-blue-400" aria-hidden="true" />
                   <span>Click to Flip · Drag to Rotate</span>
                 </div>
               </div>
@@ -420,7 +488,7 @@ export function AboutMeSection({
               {/* Bottom Pass Meta */}
               <div className="z-10 pt-3 border-t border-border/50 flex items-center justify-between text-[11px] text-muted">
                 <span>FNH • Verified 2026</span>
-                <span className="text-accent/80 font-medium">Physics Simulated</span>
+                <span className="text-accent-strong dark:text-blue-400 font-medium">Physics Simulated</span>
               </div>
             </div>
           </div>

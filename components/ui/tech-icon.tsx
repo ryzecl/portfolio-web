@@ -135,6 +135,22 @@ export function GoogleAntigravityLogo({ className }: { className?: string }) {
 
 export const AntigravityLogo = GoogleAntigravityLogo;
 
+export function OracleLogo({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={cn('w-3.5 h-3.5 shrink-0 fill-current', className)}
+      aria-hidden="true"
+    >
+      <path
+        fillRule="evenodd"
+        clipRule="evenodd"
+        d="M7.957 18.912C4.117 18.912 1 15.803 1 11.962 1 8.12 4.117 5 7.957 5h8.087C19.886 5 23 8.12 23 11.962c0 3.841-3.114 6.95-6.956 6.95H7.957zm7.907-2.453c2.488 0 4.503-2.01 4.503-4.497 0-2.487-2.015-4.508-4.503-4.508H8.136c-2.487 0-4.503 2.021-4.503 4.508 0 2.487 2.016 4.497 4.503 4.497h7.728z"
+      />
+    </svg>
+  );
+}
+
 interface DynamicCdnIconProps {
   slug: string;
   className?: string;
@@ -168,7 +184,7 @@ interface TechIconProps {
 
 export function TechIcon({ name, className = 'w-3.5 h-3.5 shrink-0', colored = true }: TechIconProps) {
   const cleanKey = (name || '').toLowerCase().trim();
-  const normalized = cleanKey.replace(/[\s\.-]/g, '');
+  const normalized = cleanKey.replace(/[\s\.\-_\/]/g, '');
 
   const getIcon = () => {
     switch (normalized) {
@@ -274,6 +290,15 @@ export function TechIcon({ name, className = 'w-3.5 h-3.5 shrink-0', colored = t
       return <SiRubyonrails className={cn(className, colored ? 'text-[#D30001]' : 'text-foreground')} />;
 
     // Databases & BaaS
+    case 'oracle':
+    case 'oracledatabase':
+    case 'oracledb':
+    case 'oraclesql':
+    case 'oracleplsql':
+    case 'plsql':
+    case 'oracleapex':
+    case 'oraclecloud':
+      return <OracleLogo className={cn(className, colored ? 'text-[#F80000]' : 'text-foreground')} />;
     case 'postgresql':
     case 'postgres':
       return <SiPostgresql className={cn(className, colored ? 'text-[#4169E1]' : 'text-foreground')} />;

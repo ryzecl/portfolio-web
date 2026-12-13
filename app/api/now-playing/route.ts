@@ -4,6 +4,100 @@ import { SpotifyTrack } from '@/lib/types';
 
 export const dynamic = 'force-dynamic';
 
+const LISTENBRAINZ_BASE_URL = 'https://api.listenbrainz.org/1/user';
+
+interface ListenBrainzListen {
+  track_metadata?: {
+    track_name?: string;
+    artist_name?: string;
+    release_name?: string;
+    additional_info?: {
+      spotify_id?: string;
+      origin_url?: string;
+    };
+    mbid_mapping?: {
+      caa_release_mbid?: string;
+      caa_id?: number;
+    };
+  };
+}
+
+interface ListenBrainzResponse {
+  payload?: {
+    playing_now?: boolean;
+    listens?: ListenBrainzListen[];
+  };
+}
+
+async function fetchListenBrainz(
+  username: string,
+  endpoint: 'playing-now' | 'listens?count=1'
+): Promise<ListenBrainzResponse | null> {
+  const response = await fetch(
+    `${LISTENBRAINZ_BASE_URL}/${encodeURIComponent(username)}/${endpoint}`,
+    { cache: 'no-store' }
+  );
+
+  if (!response.ok) return null;
+  return (await response.json()) as ListenBrainzResponse;
+}
+
+async function resolveAlbumArt(
+  listen: ListenBrainzListen,
+  song: string,
+  artist: string,
+  fallbackUrl: string
+): Promise<string> {
+  const mapping = listen.track_metadata?.mbid_mapping;
+  if (mapping?.caa_release_mbid && mapping?.caa_id) {
+    return `https://coverartarchive.org/release/${mapping.caa_release_mbid}/${mapping.caa_id}-250.jpg`;
+  }
+
+  try {
+    const query = encodeURIComponent(`${song} ${artist}`);
+    const res = await fetch(
+      `https://itunes.apple.com/search?term=${query}&entity=song&limit=1`,
+      { cache: 'force-cache' }
+    );
+    if (res.ok) {
+      const data = (await res.json()) as {
+        results?: Array<{ artworkUrl100?: string }>;
+      };
+      const artwork = data.results?.[0]?.artworkUrl100;
+      if (artwork) {
+        return artwork.replace('100x100bb', '300x300bb');
+      }
+    }
+  } catch {
+    // Fall back to default artwork when external lookup fails
+  }
+
+  return fallbackUrl;
+}
+
+function resolveSpotifyTrackUrl(
+  listen: ListenBrainzListen,
+  song: string,
+  artist: string
+): string {
+  const info = listen.track_metadata?.additional_info;
+  const spotifyId = info?.spotify_id;
+
+  if (spotifyId) {
+    if (spotifyId.startsWith('http')) return spotifyId;
+    if (spotifyId.startsWith('spotify:track:')) {
+      return `https://open.spotify.com/track/${spotifyId.replace('spotify:track:', '')}`;
+    }
+    return `https://open.spotify.com/track/${spotifyId}`;
+  }
+
+  if (info?.origin_url && info.origin_url.includes('open.spotify.com')) {
+    return info.origin_url;
+  }
+
+  return `https://open.spotify.com/search/${encodeURIComponent(`${song} ${artist}`)}`;
+}
+
 export async function GET(request: Request) {
   const { searchParams } = new URL(request.url);
   const site = getSiteData();
@@ -17,93 +111,59 @@ export async function GET(request: Request) {
   };
 
   const username =
-    searchParams.get('username') ||
-    site.spotify?.lastfmUsername ||
-    'donjuannn18';
+    searchParams.get('username')?.trim() ||
+    process.env.LISTENBRAINZ_USERNAME?.trim() ||
+    site.spotify?.listenbrainzUsername?.trim();
 
-  const apiKey =
-    process.env.LASTFM_API_KEY || '6079bb9722675f7468e4413b10bf39f6';
+  if (!username) {
+    return NextResponse.json(
+      { isPlaying: false, track: defaultTrack },
+      { headers: { 'Cache-Control': 'no-store' } }
+    );
+  }
 
   try {
-    const response = await fetch(
-      `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${encodeURIComponent(
-        username
-      )}&api_key=${apiKey}&format=json&limit=1`,
-      {
-        cache: 'no-store',
-      }
+    let isPlaying = false;
+    let listen: ListenBrainzListen | undefined;
+
+    const playingNowData = await fetchListenBrainz(username, 'playing-now');
+    if (playingNowData?.payload?.playing_now && playingNowData.payload.listens?.[0]) {
+      isPlaying = true;
+      listen = playingNowData.payload.listens[0];
+    } else {
+      const recentData = await fetchListenBrainz(username, 'listens?count=1');
+      listen = recentData?.payload?.listens?.[0];
+    }
+
+    const meta = listen?.track_metadata;
+    if (!listen || !meta?.track_name) {
+      return NextResponse.json(
+        { isPlaying: false, track: defaultTrack },
+        { headers: { 'Cache-Control': 'no-store' } }
+      );
+    }
+
+    const song = String(meta.track_name);
+    const artist = meta.artist_name ? String(meta.artist_name) : 'Unknown Artist';
+    const album = meta.release_name ? String(meta.release_name) : undefined;
+    const albumArtUrl = await resolveAlbumArt(
+      listen,
+      song,
+      artist,
+      defaultTrack.albumArtUrl
     );
-
-    if (!response.ok) {
-      return NextResponse.json(
-        { isPlaying: false, track: defaultTrack },
-        { headers: { 'Cache-Control': 'no-store' } }
-      );
-    }
-
-    const data = await response.json();
-    const rawTrack = data?.recenttracks?.track;
-
-    if (!rawTrack) {
-      return NextResponse.json(
-        { isPlaying: false, track: defaultTrack },
-        { headers: { 'Cache-Control': 'no-store' } }
-      );
-    }
-
-    const trackItem = Array.isArray(rawTrack) ? rawTrack[0] : rawTrack;
-
-    if (!trackItem || !trackItem.name) {
-      return NextResponse.json(
-        { isPlaying: false, track: defaultTrack },
-        { headers: { 'Cache-Control': 'no-store' } }
-      );
-    }
-
-    const isPlaying = trackItem['@attr']?.nowplaying === 'true';
-    const song = String(trackItem.name);
-    const artist =
-      typeof trackItem.artist === 'string'
-        ? trackItem.artist
-        : trackItem.artist?.['#text'] || 'Unknown Artist';
-    const album =
-      typeof trackItem.album === 'string'
-        ? trackItem.album
-        : trackItem.album?.['#text'] || '';
-
-    let albumArtUrl = '';
-    if (Array.isArray(trackItem.image)) {
-      const bestImage =
-        trackItem.image.find((img: { size?: string; '#text'?: string }) => img.size === 'extralarge') ||
-        trackItem.image.find((img: { size?: string; '#text'?: string }) => img.size === 'large') ||
-        trackItem.image[trackItem.image.length - 1];
-
-      if (bestImage && bestImage['#text'] && bestImage['#text'].startsWith('http')) {
-        albumArtUrl = bestImage['#text'];
-      }
-    }
-
-    if (!albumArtUrl) {
-      albumArtUrl = defaultTrack.albumArtUrl;
-    }
-
-    const trackUrl =
-      trackItem.url ||
-      `https://open.spotify.com/search/${encodeURIComponent(`${song} ${artist}`)}`;
+    const trackUrl = resolveSpotifyTrackUrl(listen, song, artist);
 
     const currentTrack: SpotifyTrack = {
       song,
       artist,
-      album: album || undefined,
+      album,
       albumArtUrl,
       trackUrl,
     };
 
     return NextResponse.json(
-      {
-        isPlaying,
-        track: currentTrack,
-      },
+      { isPlaying, track: currentTrack },
       {
         headers: {
           'Cache-Control': 'public, s-maxage=10, stale-while-revalidate=30',
@@ -111,7 +171,7 @@ export async function GET(request: Request) {
       }
     );
   } catch (error) {
-    console.error('Error fetching Last.fm track:', error);
+    console.error('Error fetching ListenBrainz track:', error);
     return NextResponse.json(
       { isPlaying: false, track: defaultTrack },
       { headers: { 'Cache-Control': 'no-store' } }

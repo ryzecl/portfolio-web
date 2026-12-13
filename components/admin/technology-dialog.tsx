@@ -282,6 +282,7 @@ function TechnologyFormContent({
                 { label: 'Tailwind', key: 'tailwindcss', slug: 'tailwind' },
                 { label: 'Supabase', key: 'supabase', slug: 'supabase' },
                 { label: 'PostgreSQL', key: 'postgresql', slug: 'postgresql' },
+                { label: 'Oracle Database', key: 'oracle', slug: 'oracle-database' },
                 { label: 'Bun', key: 'bun', slug: 'bun' },
                 { label: 'Docker', key: 'docker', slug: 'docker' },
                 { label: 'Git', key: 'git', slug: 'git' },

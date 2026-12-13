@@ -7,6 +7,7 @@ import {
   getFeaturedCertificates,
 } from '@/lib/data';
 import { createClient } from '@/lib/server';
+import { parseExperienceTimestamp } from '@/lib/utils';
 import { HeroSection } from '@/components/sections/hero-section';
 import { VelocityDivider } from '@/components/sections/velocity-divider';
 import { AboutMeSection } from '@/components/sections/about-me-section';
@@ -52,6 +53,7 @@ export default async function HomePage() {
         responsibilities: item.highlights || [],
         technologies: item.technologies || [],
         url: item.organization_url || '',
+        priority: item.priority ?? 999,
       }));
     }
 
@@ -224,6 +226,19 @@ export default async function HomePage() {
     // Fallback otomatis ke data JSON jika database belum terisi atau koneksi offline
   }
 
+  const activeExperiences = experiences.filter((item) => item.current);
+  const primaryCurrentExperience =
+    activeExperiences.length > 0
+      ? [...activeExperiences].sort((a, b) => {
+          const pDiff = (a.priority ?? 999) - (b.priority ?? 999);
+          if (pDiff !== 0) return pDiff;
+          return (
+            parseExperienceTimestamp(b.startDate) -
+            parseExperienceTimestamp(a.startDate)
+          );
+        })[0]
+      : experiences[0];
+
   return (
     <div className="flex flex-col">
       {/* Existing Hero Section */}
@@ -246,7 +261,7 @@ export default async function HomePage() {
             identity={site.identity}
             about={site.about}
             contact={site.contact}
-            experience={experiences[0]}
+            experience={primaryCurrentExperience}
           />
 
           {/* Featured Projects — Positioned directly below About Me */}
