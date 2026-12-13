@@ -39,6 +39,16 @@ export interface NavigationItem {
   href: string;
 }
 
+export interface AboutCurrentRole {
+  badgeLabel?: string;
+  role?: string;
+  organization?: string;
+  period?: string;
+  summary?: string;
+  url?: string;
+  footerLabel?: string;
+}
+
 export interface AboutData {
   name?: string;
   status?: string;
@@ -47,6 +57,9 @@ export interface AboutData {
   subheading?: string;
   paragraphs: string[];
   focus: string[];
+  focusSubtitle?: string;
+  focusFooter?: string;
+  currentRole?: AboutCurrentRole;
   achievements?: string[];
 }
 
@@ -87,6 +100,7 @@ export interface SpotifyTrack {
 }
 
 export interface SpotifyData {
+  listenbrainzUsername?: string;
   lastfmUsername?: string;
   discordUserId?: string;
   tagline: string;
@@ -158,6 +172,7 @@ export interface ExperienceItem {
   responsibilities: string[];
   technologies: string[];
   url?: string;
+  priority?: number;
 }
 
 export interface SkillGroup {
