@@ -3,6 +3,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/server';
+import {
+  syncSingleRowPriority,
+  normalizeRemainingPriorities,
+  applyOrderedIdsPriority,
+} from '@/lib/priority';
 import { GenericActionState } from '@/types/credentials';
 
 export async function upsertEducationAction(
@@ -74,21 +79,36 @@ export async function upsertEducationAction(
     updated_at: new Date().toISOString(),
   };
 
+  let usedFallbackExperiencesTable = false;
+
+  async function saveToTable(
+    tableName: 'educations' | 'experiences',
+    dataObj: Record<string, any>
+  ): Promise<{ error: any; savedId: string | null }> {
+    if (id) {
+      const res = await supabase.from(tableName).update(dataObj).eq('id', id);
+      return { error: res.error, savedId: id };
+    } else {
+      const res = await supabase
+        .from(tableName)
+        .insert(dataObj)
+        .select('id')
+        .single();
+      return { error: res.error, savedId: res.data?.id || null };
+    }
+  }
+
   // Upaya 1: Simpan ke tabel mandiri 'educations' dengan skema mutakhir
-  let result = id
-    ? await supabase.from('educations').update(payload).eq('id', id)
-    : await supabase.from('educations').insert(payload);
+  let result = await saveToTable('educations', payload);
 
   // Fallback 1: Jika tabel educations di Supabase belum memiliki kolom 'program'
   if (result.error && (result.error.code === 'PGRST204' && result.error.message.includes('program'))) {
     const payloadNoProgram = { ...payload };
     delete payloadNoProgram.program;
-    result = id
-      ? await supabase.from('educations').update(payloadNoProgram).eq('id', id)
-      : await supabase.from('educations').insert(payloadNoProgram);
+    result = await saveToTable('educations', payloadNoProgram);
   }
 
-  // Fallback 1: Jika tabel educations di Supabase masih menggunakan nama kolom lama (role, organization, highlights)
+  // Fallback 1b: Jika tabel educations di Supabase masih menggunakan nama kolom lama (role, organization, highlights)
   if (result.error && (result.error.code === 'PGRST204' || result.error.message.includes('major') || result.error.message.includes('institution'))) {
     const legacyPayload: Record<string, any> = {
       role: major,
@@ -101,13 +121,12 @@ export async function upsertEducationAction(
       priority,
       updated_at: new Date().toISOString(),
     };
-    result = id
-      ? await supabase.from('educations').update(legacyPayload).eq('id', id)
-      : await supabase.from('educations').insert(legacyPayload);
+    result = await saveToTable('educations', legacyPayload);
   }
 
   // Fallback 2: Jika tabel 'educations' belum dibuat di Supabase, fallback ke tabel 'experiences' dengan type='education'
   if (result.error && (result.error.code === 'PGRST205' || result.error.message.includes('educations'))) {
+    usedFallbackExperiencesTable = true;
     const fallbackPayload = {
       role: major,
       organization: institution,
@@ -119,13 +138,21 @@ export async function upsertEducationAction(
       priority,
       type: 'education',
     };
-    result = id
-      ? await supabase.from('experiences').update(fallbackPayload).eq('id', id)
-      : await supabase.from('experiences').insert(fallbackPayload);
+    result = await saveToTable('experiences', fallbackPayload);
   }
 
   if (result.error) {
     return { error: result.error.message };
+  }
+
+  if (result.savedId) {
+    await syncSingleRowPriority(supabase, {
+      table: usedFallbackExperiencesTable ? 'experiences' : 'educations',
+      targetId: result.savedId,
+      desiredPriority: priority,
+      allowZero: false,
+      typeFilter: usedFallbackExperiencesTable ? 'education' : undefined,
+    });
   }
 
   revalidatePath('/admin/education');
@@ -145,9 +172,36 @@ export async function deleteEducationAction(id: string): Promise<void> {
   // Jika tabel educations belum ada, hapus dari experiences
   if (error && (error.code === 'PGRST205' || error.message.includes('educations'))) {
     await supabase.from('experiences').delete().eq('id', id);
+  } else {
+    await normalizeRemainingPriorities(supabase, {
+      table: 'educations',
+      allowZero: false,
+    });
   }
 
   revalidatePath('/admin/education');
   revalidatePath('/about');
   revalidatePath('/');
+}
+
+export async function reorderEducationsAction(
+  orderedIds: string[]
+): Promise<GenericActionState> {
+  if (!Array.isArray(orderedIds) || orderedIds.length === 0) {
+    return { error: 'No education items provided for reordering.' };
+  }
+
+  const supabase = await createClient();
+  const res = await applyOrderedIdsPriority(supabase, {
+    table: 'educations',
+    orderedRankedIds: orderedIds,
+    allowZero: false,
+  });
+
+  if (res.error) return { error: res.error };
+
+  revalidatePath('/admin/education');
+  revalidatePath('/about');
+  revalidatePath('/');
+  return { success: true, message: 'Education display order updated.' };
 }

@@ -21,19 +21,23 @@ import { Switch } from '@/components/ui/switch';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { DynamicPointList } from '@/components/ui/dynamic-point-list';
 import { DatePicker } from '@/components/ui/date-picker';
+import { PrioritySlotPicker } from '@/components/admin/priority-slot-picker';
 import { cn } from '@/lib/utils';
 
 interface EducationDialogProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
   education?: EducationItem | null;
+  existingEducations?: EducationItem[];
 }
 
 function EducationFormContent({
   education,
+  existingEducations = [],
   onClose,
 }: {
   education?: EducationItem | null;
+  existingEducations?: EducationItem[];
   onClose: () => void;
 }) {
   const [state, formAction, isPending] = useActionState<GenericActionState | null, FormData>(
@@ -149,9 +153,9 @@ function EducationFormContent({
           </div>
         </div>
 
-        {/* 2. Institution, GPA, Priority */}
-        <div className="grid gap-4 sm:grid-cols-3">
-          <div className="sm:col-span-1 space-y-1.5">
+        {/* 2. Institution & GPA */}
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div className="space-y-1.5">
             <Label
               htmlFor="edu-inst"
               className={cn(
@@ -193,22 +197,28 @@ function EducationFormContent({
               className="bg-surface-raised border-border font-mono text-xs"
             />
           </div>
-
-          <div className="space-y-1.5">
-            <Label htmlFor="edu-priority" className="text-xs font-mono text-muted">
-              Priority Order
-            </Label>
-            <Input
-              id="edu-priority"
-              name="priority"
-              type="number"
-              min={1}
-              value={priority}
-              onChange={(e) => setPriority(parseInt(e.target.value || '1', 10))}
-              className="bg-surface-raised border-border font-mono text-xs"
-            />
-          </div>
         </div>
+
+        {/* 2b. Display Priority Slot Picker */}
+        <PrioritySlotPicker
+          name="priority"
+          label="Education Display Order"
+          value={priority}
+          onChange={setPriority}
+          existingItems={existingEducations.map((item) => ({
+            id: item.id,
+            label: `${item.major || item.role || 'Study'} (${item.institution || item.organization || 'School'})`,
+            priority: item.priority,
+          }))}
+          currentItemId={education?.id}
+          currentItemLabel={
+            major.trim()
+              ? `${major.trim()}${institution.trim() ? ` (${institution.trim()})` : ''}`
+              : 'New Education Record'
+          }
+          allowZero={false}
+          helperText="Click Change Order to adjust this record's position."
+        />
 
         {/* 3. Study Period */}
         <div className="p-3.5 rounded-xl border border-border bg-surface-raised/40 space-y-3">
@@ -346,6 +356,7 @@ export function EducationDialog({
   open,
   onOpenChange,
   education,
+  existingEducations = [],
 }: EducationDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -354,6 +365,7 @@ export function EducationDialog({
           <EducationFormContent
             key={education?.id || 'new'}
             education={education}
+            existingEducations={existingEducations}
             onClose={() => onOpenChange(false)}
           />
         )}

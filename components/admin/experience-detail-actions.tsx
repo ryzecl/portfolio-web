@@ -13,9 +13,13 @@ import { Edit2, Plus } from 'lucide-react';
 
 interface ExperienceDetailActionsProps {
   experience: ExperienceItem;
+  existingExperiences?: ExperienceItem[];
 }
 
-export function ExperienceDetailActions({ experience }: ExperienceDetailActionsProps) {
+export function ExperienceDetailActions({
+  experience,
+  existingExperiences,
+}: ExperienceDetailActionsProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [addRoleMode, setAddRoleMode] = useState(false);
   const router = useRouter();
@@ -87,7 +91,7 @@ export function ExperienceDetailActions({ experience }: ExperienceDetailActionsP
               } satisfies CompanyPrefill)
             : null
         }
-        existingExperiences={[experience]}
+        existingExperiences={existingExperiences || [experience]}
       />
     </>
   );

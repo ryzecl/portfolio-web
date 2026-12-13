@@ -17,8 +17,8 @@ export default async function EditProjectPage({ params }: EditProjectPageProps) 
   const { id } = await params;
   const supabase = await createClient();
 
-  // Ambil data proyek beserta kategori (urut nama) dan technologies secara paralel
-  const [projectRes, categoriesRes, technologiesRes] = await Promise.all([
+  // Ambil data proyek beserta kategori, technologies, dan daftar proyek lain (untuk informasi slot priority) secara paralel
+  const [projectRes, categoriesRes, technologiesRes, existingProjectsRes] = await Promise.all([
     supabase
       .from('projects')
       .select('*, technologies(id, name, slug)')
@@ -29,6 +29,11 @@ export default async function EditProjectPage({ params }: EditProjectPageProps) 
       .from('technologies')
       .select('*, category:tech_categories(id, title, priority)')
       .order('name', { ascending: true }),
+    supabase
+      .from('projects')
+      .select('id, title, priority, created_at')
+      .order('priority', { ascending: true })
+      .order('created_at', { ascending: false }),
   ]);
 
   if (projectRes.error || !projectRes.data) {
@@ -50,6 +55,7 @@ export default async function EditProjectPage({ params }: EditProjectPageProps) 
         project={projectRes.data}
         categories={categoriesRes.data || []}
         technologies={technologiesRes.data || []}
+        existingProjects={existingProjectsRes.data || []}
       />
     </div>
   );

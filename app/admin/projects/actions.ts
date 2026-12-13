@@ -5,6 +5,11 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { createClient } from '@/lib/server';
 import { uploadImageToStorage, deleteImagesFromStorage } from '@/lib/storage';
+import {
+  syncSingleRowPriority,
+  normalizeRemainingPriorities,
+  applyOrderedIdsPriority,
+} from '@/lib/priority';
 import { ProjectActionState } from '@/types/projects';
 
 function isValidHttpUrl(val: string): boolean {
@@ -231,6 +236,14 @@ export async function createProjectAction(
     } catch (syncErr: any) {
       return { error: syncErr.message };
     }
+
+    // 2b. Auto-shift & normalisasi priority agar tidak pernah ada angka duplikat
+    await syncSingleRowPriority(supabase, {
+      table: 'projects',
+      targetId: newProject.id,
+      desiredPriority: priority,
+      allowZero: true,
+    });
 
     // 3. Bersihkan cache rute admin dan rute publik
     revalidatePath('/admin/projects');
@@ -460,6 +473,14 @@ export async function updateProjectAction(
     return { error: syncErr.message };
   }
 
+  // 2b. Auto-shift & normalisasi priority agar tidak pernah ada angka duplikat
+  await syncSingleRowPriority(supabase, {
+    table: 'projects',
+    targetId: id,
+    desiredPriority: priority,
+    allowZero: true,
+  });
+
     // 3. Bersihkan cache
     revalidatePath('/admin/projects');
     revalidatePath(`/admin/projects/${id}`);
@@ -514,8 +535,62 @@ export async function deleteProjectAction(id: string): Promise<ProjectActionStat
     await deleteImagesFromStorage(urlsToDelete);
   }
 
+  await normalizeRemainingPriorities(supabase, {
+    table: 'projects',
+    allowZero: true,
+  });
+
   revalidatePath('/admin/projects');
   revalidatePath('/projects');
   revalidatePath('/');
   return { success: true, message: 'Project deleted successfully.' };
+}
+
+/**
+ * Server Action: Reorder Proyek secara Interaktif (Drag & Drop / Up & Down)
+ */
+export async function reorderProjectsAction(
+  orderedRankedIds: string[]
+): Promise<ProjectActionState> {
+  if (!Array.isArray(orderedRankedIds) || orderedRankedIds.length === 0) {
+    return { error: 'No projects provided for reordering.' };
+  }
+
+  const supabase = await createClient();
+  const res = await applyOrderedIdsPriority(supabase, {
+    table: 'projects',
+    orderedRankedIds,
+    allowZero: true,
+  });
+
+  if (res.error) {
+    return { error: res.error };
+  }
+
+  revalidatePath('/admin/projects');
+  revalidatePath('/projects');
+  revalidatePath('/');
+  return { success: true, message: 'Project display order updated.' };
+}
+
+/**
+ * Server Action: Ubah cepat status Pin / Catalog Only suatu proyek langsung dari tabel
+ */
+export async function setProjectPrioritySlotAction(
+  id: string,
+  desiredPriority: number
+): Promise<ProjectActionState> {
+  if (!id) return { error: 'Invalid project ID.' };
+  const supabase = await createClient();
+  await syncSingleRowPriority(supabase, {
+    table: 'projects',
+    targetId: id,
+    desiredPriority,
+    allowZero: true,
+  });
+
+  revalidatePath('/admin/projects');
+  revalidatePath('/projects');
+  revalidatePath('/');
+  return { success: true, message: 'Project priority updated.' };
 }

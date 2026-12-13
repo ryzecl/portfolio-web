@@ -3,6 +3,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/server';
+import { syncExperienceCompanyPriorities } from '@/lib/priority';
 import { GenericActionState } from '@/types/credentials';
 
 export async function upsertExperienceAction(
@@ -97,9 +98,15 @@ export async function upsertExperienceAction(
   // Upaya simpan dengan fallback kolom jika skema di Supabase belum selesai di-alter
   async function executeSave(dataToSave: Record<string, any>) {
     if (id) {
-      return await supabase.from('experiences').update(dataToSave).eq('id', id);
+      const res = await supabase.from('experiences').update(dataToSave).eq('id', id);
+      return { error: res.error, savedId: id };
     } else {
-      return await supabase.from('experiences').insert(dataToSave);
+      const res = await supabase
+        .from('experiences')
+        .insert(dataToSave)
+        .select('id')
+        .single();
+      return { error: res.error, savedId: res.data?.id || null };
     }
   }
 
@@ -126,6 +133,12 @@ export async function upsertExperienceAction(
     return { error: result.error.message };
   }
 
+  // Auto-shift & normalisasi priority level perusahaan (grup multi-role tetap satu nomor perusahaan)
+  await syncExperienceCompanyPriorities(supabase, {
+    targetId: result.savedId || undefined,
+    desiredCompanyPriority: priority,
+  });
+
   revalidatePath('/admin/experience');
   revalidatePath('/admin/education');
   revalidatePath('/credentials');
@@ -139,9 +152,29 @@ export async function deleteExperienceAction(id: string): Promise<void> {
 
   const supabase = await createClient();
   await supabase.from('experiences').delete().eq('id', id);
+  await syncExperienceCompanyPriorities(supabase);
 
   revalidatePath('/admin/experience');
   revalidatePath('/admin/education');
   revalidatePath('/credentials');
   revalidatePath('/');
+}
+
+export async function reorderExperiencesAction(
+  orderedCompanyKeys: string[]
+): Promise<GenericActionState> {
+  if (!Array.isArray(orderedCompanyKeys) || orderedCompanyKeys.length === 0) {
+    return { error: 'No experience groups provided for reordering.' };
+  }
+
+  const supabase = await createClient();
+  const res = await syncExperienceCompanyPriorities(supabase, {
+    orderedCompanyKeys,
+  });
+
+  if (res.error) return { error: res.error };
+
+  revalidatePath('/admin/experience');
+  revalidatePath('/');
+  return { success: true, message: 'Experience company order updated.' };
 }

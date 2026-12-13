@@ -11,13 +11,18 @@ export const metadata: Metadata = {
 export default async function NewProjectPage() {
   const supabase = await createClient();
 
-  // Ambil data kategori (diurutkan alfabetis berdasarkan nama) dan teknologi beserta kategorinya secara paralel
-  const [categoriesRes, technologiesRes] = await Promise.all([
+  // Ambil data kategori, teknologi, serta daftar proyek saat ini (untuk informasi slot priority) secara paralel
+  const [categoriesRes, technologiesRes, existingProjectsRes] = await Promise.all([
     supabase.from('project_categories').select('*').order('name', { ascending: true }),
     supabase
       .from('technologies')
       .select('*, category:tech_categories(id, title, priority)')
       .order('name', { ascending: true }),
+    supabase
+      .from('projects')
+      .select('id, title, priority, created_at')
+      .order('priority', { ascending: true })
+      .order('created_at', { ascending: false }),
   ]);
 
   return (
@@ -34,6 +39,7 @@ export default async function NewProjectPage() {
       <ProjectForm
         categories={categoriesRes.data || []}
         technologies={technologiesRes.data || []}
+        existingProjects={existingProjectsRes.data || []}
       />
     </div>
   );

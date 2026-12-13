@@ -16,11 +16,13 @@ import { Edit2, Eye } from 'lucide-react';
 interface CertificateDetailActionsProps {
   certificate: Certificate;
   availableCategories?: string[];
+  existingCertificates?: Certificate[];
 }
 
 export function CertificateDetailActions({
   certificate,
   availableCategories = [],
+  existingCertificates = [],
 }: CertificateDetailActionsProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const [previewOpen, setPreviewOpen] = useState(false);
@@ -92,6 +94,7 @@ export function CertificateDetailActions({
         onOpenChange={setDialogOpen}
         certificate={certificate}
         availableCategories={availableCategories}
+        existingCertificates={existingCertificates}
       />
 
       <CredentialDialog

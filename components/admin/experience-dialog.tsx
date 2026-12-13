@@ -21,6 +21,7 @@ import { Switch } from '@/components/ui/switch';
 import { Loader2, AlertCircle, GitBranch } from 'lucide-react';
 import { DynamicPointList } from '@/components/ui/dynamic-point-list';
 import { DatePicker } from '@/components/ui/date-picker';
+import { PrioritySlotPicker } from '@/components/admin/priority-slot-picker';
 import { cn } from '@/lib/utils';
 
 export interface CompanyPrefill {
@@ -298,8 +299,8 @@ function ExperienceFormContent({
           </div>
         )}
 
-        {/* 3. Company Website & Priority */}
-        <div className="grid gap-4 sm:grid-cols-2">
+        {/* 3. Company Website & Priority Slot Picker */}
+        <div className="space-y-4">
           <div className="space-y-1.5">
             <Label
               htmlFor="exp-url"
@@ -330,23 +331,35 @@ function ExperienceFormContent({
             )}
           </div>
 
-          <div className="space-y-1.5">
-            <Label htmlFor="exp-priority" className="text-xs font-mono text-muted">
-              Priority Order
-            </Label>
-            <Input
-              id="exp-priority"
-              name="priority"
-              type="number"
-              value={priority}
-              onChange={(e) => setPriority(parseInt(e.target.value || '1', 10))}
-              placeholder="1"
-              className="bg-surface-raised border-border font-mono text-xs"
-            />
-            <p className="text-[10px] text-muted/70">
-              #1 appears at the top and starts expanded on the landing page.
-            </p>
-          </div>
+          <PrioritySlotPicker
+            name="priority"
+            label="Company Timeline Order"
+            value={priority}
+            onChange={setPriority}
+            existingItems={uniqueCompanies.map((comp) => ({
+              id: normalizeOrgKey(comp.organization),
+              label:
+                comp.count > 1
+                  ? `${comp.organization} (${comp.count} roles)`
+                  : comp.organization,
+              priority: comp.priority,
+            }))}
+            currentItemId={
+              normalizeOrgKey(organization) &&
+              uniqueCompanies.some(
+                (c) => normalizeOrgKey(c.organization) === normalizeOrgKey(organization)
+              )
+                ? normalizeOrgKey(organization)
+                : experience
+                  ? normalizeOrgKey(experience.organization)
+                  : undefined
+            }
+            currentItemLabel={
+              organization.trim() || role.trim() || 'New Work Experience'
+            }
+            allowZero={false}
+            helperText="Orders companies top-to-bottom on the Experiences section. Click Change Order to adjust."
+          />
         </div>
 
         {/* 4. Period */}

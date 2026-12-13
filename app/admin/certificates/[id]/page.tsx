@@ -62,10 +62,17 @@ export default async function AdminCertificateDetailPage({ params }: PageProps) 
 
   const certificate = cert as Certificate;
 
-  const { data: certCategories } = await supabase
-    .from('certificate_categories')
-    .select('name')
-    .order('created_at', { ascending: true });
+  const [{ data: certCategories }, { data: allCerts }] = await Promise.all([
+    supabase
+      .from('certificate_categories')
+      .select('name')
+      .order('created_at', { ascending: true }),
+    supabase
+      .from('certificates')
+      .select('*')
+      .order('priority', { ascending: true })
+      .order('created_at', { ascending: false }),
+  ]);
 
   const categoryNames = certCategories?.map((c) => c.name) || [];
 
@@ -84,6 +91,7 @@ export default async function AdminCertificateDetailPage({ params }: PageProps) 
         <CertificateDetailActions
           certificate={certificate}
           availableCategories={categoryNames}
+          existingCertificates={(allCerts as Certificate[]) || [certificate]}
         />
       </div>
 

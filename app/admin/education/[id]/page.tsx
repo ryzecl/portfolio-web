@@ -68,6 +68,13 @@ export default async function AdminEducationDetailPage({ params }: PageProps) {
     notFound();
   }
 
+  const [{ data: allEdus }] = await Promise.all([
+    supabase
+      .from('educations')
+      .select('*')
+      .order('priority', { ascending: true })
+      .order('start_date', { ascending: false }),
+  ]);
   const edu = rawEdu as EducationItem;
   const majorName = edu.major || edu.role || 'Program of Study';
   const instName = edu.institution || edu.organization || 'Institution';
@@ -89,7 +96,10 @@ export default async function AdminEducationDetailPage({ params }: PageProps) {
           <span>Education</span>
         </Link>
 
-        <EducationDetailActions education={edu} />
+        <EducationDetailActions
+          education={edu}
+          existingEducations={(allEdus as EducationItem[]) || [edu]}
+        />
       </div>
 
       {/* Main Education Header */}

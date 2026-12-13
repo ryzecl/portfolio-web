@@ -3,6 +3,11 @@
 
 import { revalidatePath } from 'next/cache';
 import { createClient } from '@/lib/server';
+import {
+  syncSingleRowPriority,
+  normalizeRemainingPriorities,
+  applyOrderedIdsPriority,
+} from '@/lib/priority';
 import { GenericActionState } from '@/types/credentials';
 
 export async function upsertCertificateAction(
@@ -90,9 +95,13 @@ export async function upsertCertificateAction(
     priority: isNaN(priority) ? 0 : priority,
   };
 
+  let savedId: string | null = id;
+  let priorityColumnSupported = true;
+
   if (id) {
     let { error } = await supabase.from('certificates').update(payload).eq('id', id);
     if (error && error.message.includes('priority')) {
+      priorityColumnSupported = false;
       delete payload.priority;
       const retry = await supabase.from('certificates').update(payload).eq('id', id);
       error = retry.error;
@@ -113,10 +122,20 @@ export async function upsertCertificateAction(
       return { error: error.message, values };
     }
   } else {
-    let { error } = await supabase.from('certificates').insert(payload);
+    let { data: inserted, error } = await supabase
+      .from('certificates')
+      .insert(payload)
+      .select('id')
+      .single();
     if (error && error.message.includes('priority')) {
+      priorityColumnSupported = false;
       delete payload.priority;
-      const retry = await supabase.from('certificates').insert(payload);
+      const retry = await supabase
+        .from('certificates')
+        .insert(payload)
+        .select('id')
+        .single();
+      inserted = retry.data;
       error = retry.error;
     }
     if (error) {
@@ -134,6 +153,16 @@ export async function upsertCertificateAction(
       }
       return { error: error.message, values };
     }
+    savedId = inserted?.id || null;
+  }
+
+  if (savedId && priorityColumnSupported) {
+    await syncSingleRowPriority(supabase, {
+      table: 'certificates',
+      targetId: savedId,
+      desiredPriority: values.priority,
+      allowZero: true,
+    });
   }
 
   revalidatePath('/admin/certificates');
@@ -147,8 +176,53 @@ export async function deleteCertificateAction(id: string): Promise<void> {
 
   const supabase = await createClient();
   await supabase.from('certificates').delete().eq('id', id);
+  await normalizeRemainingPriorities(supabase, {
+    table: 'certificates',
+    allowZero: true,
+  });
 
   revalidatePath('/admin/certificates');
   revalidatePath('/credentials');
   revalidatePath('/');
+}
+
+export async function reorderCertificatesAction(
+  orderedRankedIds: string[]
+): Promise<GenericActionState> {
+  if (!Array.isArray(orderedRankedIds) || orderedRankedIds.length === 0) {
+    return { error: 'No certificates provided for reordering.' };
+  }
+
+  const supabase = await createClient();
+  const res = await applyOrderedIdsPriority(supabase, {
+    table: 'certificates',
+    orderedRankedIds,
+    allowZero: true,
+  });
+
+  if (res.error) return { error: res.error };
+
+  revalidatePath('/admin/certificates');
+  revalidatePath('/credentials');
+  revalidatePath('/');
+  return { success: true, message: 'Certificate order updated.' };
+}
+
+export async function setCertificatePrioritySlotAction(
+  id: string,
+  desiredPriority: number
+): Promise<GenericActionState> {
+  if (!id) return { error: 'Invalid certificate ID.' };
+  const supabase = await createClient();
+  await syncSingleRowPriority(supabase, {
+    table: 'certificates',
+    targetId: id,
+    desiredPriority,
+    allowZero: true,
+  });
+
+  revalidatePath('/admin/certificates');
+  revalidatePath('/credentials');
+  revalidatePath('/');
+  return { success: true, message: 'Certificate priority updated.' };
 }

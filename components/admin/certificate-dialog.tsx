@@ -22,6 +22,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { DynamicPointList } from '@/components/ui/dynamic-point-list';
+import { PrioritySlotPicker } from '@/components/admin/priority-slot-picker';
 import { cn } from '@/lib/utils';
 
 interface CertificateDialogProps {
@@ -29,6 +30,7 @@ interface CertificateDialogProps {
   onOpenChange: (open: boolean) => void;
   certificate?: Certificate | null;
   availableCategories?: string[];
+  existingCertificates?: Certificate[];
 }
 
 function parseInitialDate(val?: string) {
@@ -41,10 +43,12 @@ function parseInitialDate(val?: string) {
 function CertificateFormContent({
   certificate,
   availableCategories,
+  existingCertificates = [],
   onClose,
 }: {
   certificate?: Certificate | null;
   availableCategories: string[];
+  existingCertificates?: Certificate[];
   onClose: () => void;
 }) {
   const [title, setTitle] = useState(certificate?.title || '');
@@ -58,7 +62,15 @@ function CertificateFormContent({
   const [credentialId, setCredentialId] = useState(certificate?.credential_id || '');
   const [credentialUrl, setCredentialUrl] = useState(certificate?.credential_url || '');
   const [summary, setSummary] = useState(certificate?.summary || '');
-  const [priority, setPriority] = useState<number>(certificate?.priority ?? 0);
+
+  const defaultNewCertPriority = React.useMemo(() => {
+    const activeCount = existingCertificates.filter((c) => c.priority && c.priority > 0).length;
+    return activeCount < 4 ? activeCount + 1 : 0;
+  }, [existingCertificates]);
+
+  const [priority, setPriority] = useState<number>(
+    certificate ? (certificate.priority ?? 0) : defaultNewCertPriority
+  );
   const [skills, setSkills] = useState<string[]>(certificate?.skills || []);
 
   const [state, formAction, isPending] = useActionState<GenericActionState | null, FormData>(
@@ -336,27 +348,25 @@ function CertificateFormContent({
           allowKey={false}
         />
 
-        {/* 7. Priority */}
-        <div className="space-y-1.5 p-3 rounded-xl border border-border bg-surface-raised">
-          <div className="flex items-center justify-between">
-            <Label htmlFor="priority" className="text-xs font-mono text-muted">
-              Priority Order (#1 = Spotlight Card on Landing Page)
-            </Label>
-            <Input
-              id="priority"
-              name="priority"
-              type="number"
-              min="0"
-              max="99"
-              value={priority}
-              onChange={(e) => setPriority(parseInt(e.target.value, 10) || 0)}
-              className="w-20 bg-surface border-border font-mono text-xs text-center h-8"
-            />
-          </div>
-          <p className="text-[11px] text-muted">
-            Set to <strong className="text-foreground">1</strong> for your premier credential (e.g. BNSP) to showcase as the large spotlight card.
-          </p>
-        </div>
+        {/* 7. Priority Slot Picker */}
+        <PrioritySlotPicker
+          name="priority"
+          label="Display Order"
+          value={priority}
+          onChange={setPriority}
+          existingItems={existingCertificates.map((c) => ({
+            id: c.id,
+            label: c.title,
+            priority: c.priority,
+          }))}
+          currentItemId={certificate?.id}
+          currentItemLabel={title.trim() || 'New Certificate'}
+          allowZero={true}
+          spotlightFirst={true}
+          featuredLimit={4}
+          zeroOptionLabel="Archive / Catalog Only (Shown on /credentials, not Homepage)"
+          helperText="The first item appears as the Spotlight card on the homepage, followed by the next three items. Click Change Order to adjust."
+        />
 
         <DialogFooter className="pt-2">
           <Button
@@ -389,6 +399,7 @@ export function CertificateDialog({
   onOpenChange,
   certificate,
   availableCategories = [],
+  existingCertificates = [],
 }: CertificateDialogProps) {
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -397,6 +408,7 @@ export function CertificateDialog({
           <CertificateFormContent
             certificate={certificate}
             availableCategories={availableCategories}
+            existingCertificates={existingCertificates}
             onClose={() => onOpenChange(false)}
           />
         )}

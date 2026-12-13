@@ -36,11 +36,14 @@ export default async function AdminExperienceDetailPage({ params }: PageProps) {
   const { id } = await params;
   const supabase = await createClient();
 
-  const { data: rawExp, error } = await supabase
-    .from('experiences')
-    .select('*')
-    .eq('id', id)
-    .single();
+  const [{ data: rawExp, error }, { data: allExps }] = await Promise.all([
+    supabase.from('experiences').select('*').eq('id', id).single(),
+    supabase
+      .from('experiences')
+      .select('*')
+      .order('priority', { ascending: true })
+      .order('created_at', { ascending: false }),
+  ]);
 
   if (error || !rawExp) {
     notFound();
@@ -64,7 +67,10 @@ export default async function AdminExperienceDetailPage({ params }: PageProps) {
           <span>Experience</span>
         </Link>
 
-        <ExperienceDetailActions experience={exp} />
+        <ExperienceDetailActions
+          experience={exp}
+          existingExperiences={(allExps as ExperienceItem[]) || [exp]}
+        />
       </div>
 
       {/* Main Role Header */}

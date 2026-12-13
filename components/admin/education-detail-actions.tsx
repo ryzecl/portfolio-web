@@ -13,9 +13,13 @@ import { Edit2 } from 'lucide-react';
 
 interface EducationDetailActionsProps {
   education: EducationItem;
+  existingEducations?: EducationItem[];
 }
 
-export function EducationDetailActions({ education }: EducationDetailActionsProps) {
+export function EducationDetailActions({
+  education,
+  existingEducations = [],
+}: EducationDetailActionsProps) {
   const [dialogOpen, setDialogOpen] = useState(false);
   const router = useRouter();
 
@@ -63,6 +67,7 @@ export function EducationDetailActions({ education }: EducationDetailActionsProp
         open={dialogOpen}
         onOpenChange={setDialogOpen}
         education={education}
+        existingEducations={existingEducations.length > 0 ? existingEducations : [education]}
       />
     </>
   );
