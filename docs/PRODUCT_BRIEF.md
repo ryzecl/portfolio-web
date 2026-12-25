@@ -11,7 +11,7 @@ The portfolio is designed to showcase real-world client and personal engineering
 > *"Building practical digital solutions by connecting software, systems, and real-world needs."*
 
 - **Tone**: Quietly confident, technically precise, transparent, and human.
-- **Editorial Design Direction**: Near-black canvas, crisp high-contrast typography, restrained cobalt-blue accents (`#2563eb`), 16:10 large project visuals, and zero generic AI filler.
+- **Editorial Design Direction**: Near-black canvas, crisp high-contrast typography in **Plus Jakarta Sans**, restrained cobalt-blue accents (`#2563eb`), 16:10 large project visuals, and zero generic AI filler.
 - **Data-Driven**: 100% of portfolio text, case study metrics, and skills are stored in editable local JSON files.
 
 ---

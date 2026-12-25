@@ -14,21 +14,23 @@ interface VelocityDividerProps {
 
 export function VelocityDivider({ items }: VelocityDividerProps) {
   const defaultItems = [
-    'Fullstack Developer',
-    'System Analyst',
-    'Software Engineer',
-    'AI Enthusiast',
+    'Full-Stack Web',
+    'Mobile Apps',
+    'REST API Design',
+    'Database Modeling',
   ];
 
   const list = items && items.length > 0 ? items : defaultItems;
 
-  // Format to Title Case so curved letterforms ('a', 'o', 'e', 'g') render softly and with substance
   const formatLabel = (text: string) => {
-    return text
-      .toLowerCase()
-      .split(' ')
-      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
-      .join(' ');
+    if (text === text.toUpperCase()) {
+      return text
+        .toLowerCase()
+        .split(' ')
+        .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+        .join(' ');
+    }
+    return text;
   };
 
   const track = (
@@ -39,10 +41,10 @@ export function VelocityDivider({ items }: VelocityDividerProps) {
             {formatLabel(item)}
           </span>
           <span
-            className="text-accent font-semibold mx-6 sm:mx-8 text-sm sm:text-base select-none"
+            className="text-accent/80 font-mono mx-6 sm:mx-8 text-sm sm:text-base select-none"
             aria-hidden="true"
           >
-            ✦
+            /
           </span>
         </span>
       ))}

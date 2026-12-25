@@ -30,8 +30,8 @@ Use CSS variables or Tailwind theme tokens so colors can be changed centrally:
 Accent blue is a highlight, not a background for every element. Maintain strong contrast.
 
 ## Typography
-- Use a clean sans-serif such as Geist/Inter for body and display text.
-- Use a monospace face for small labels, indexes, dates, and technical metadata.
+- Use **Plus Jakarta Sans** exclusively for all text: display, body, small labels, indexes, dates, and technical metadata.
+- Keep `--font-sans`, `--font-mono`, `--font-serif`, and `--font-jakarta` mapped to **Plus Jakarta Sans**. Differentiate technical metadata using size, weight, letter-spacing, and color rather than loading a second font family.
 - Use a strong display scale for hero and project titles, but control line length and avoid clipping.
 - Body text should be comfortable to read, ideally around 16–18px on desktop and no smaller than 14px for essential content.
 - Use uppercase sparingly for section labels, not for long paragraphs.

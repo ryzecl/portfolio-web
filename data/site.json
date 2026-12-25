@@ -33,10 +33,10 @@
     "eyebrow": "INFORMATION SYSTEMS · SOFTWARE DEVELOPMENT",
     "headline": "Fullstack Developer",
     "locationText": "from Indonesia",
-    "description": "Information Systems student building web and mobile applications with Laravel, Next.js, and relational databases.",
+    "description": "I build web and mobile apps with Laravel, Next.js, and Flutter, from booking platforms and headless CMS APIs to retail POS systems.",
     "primaryCta": {
-      "label": "About & Work",
-      "href": "#about-me"
+      "label": "See Selected Work",
+      "href": "#projects"
     }
   },
   "navigation": [
@@ -48,26 +48,26 @@
   "about": {
     "name": "Ferry Noer Hendriawan",
     "status": "Information Systems · Software Developer",
-    "description": "I am an Information Systems student and Full-Stack Developer focused on building practical web and mobile applications. I work with a structured, spec-driven approach: clarifying requirements, planning database schemas and API contracts before writing code, and delivering clean, maintainable software that solves everyday operational needs.",
-    "heading": "Software, Systems & Real-World Needs",
-    "subheading": "Connecting structured system specifications with practical web and mobile software development.",
+    "description": "I am an Information Systems student at Horizon University Indonesia and co-founder of JDNirwana. Before writing code, I map requirements, database schemas, and API contracts so the final app stays easy to maintain after launch. Recent work spans a headless CMS for Brava, a Midtrans-powered court booking system, a role-based POS, and a Flutter habit journal.",
+    "heading": "Plan the System.\nShip the App.",
+    "subheading": "Requirements, schemas, and API contracts come before the first line of code.",
     "paragraphs": [
-      "I am an Information Systems student and Full-Stack Developer focused on building practical web and mobile applications. I work with a structured, spec-driven approach: clarifying requirements, planning database schemas and API contracts before writing code, and delivering clean, maintainable software that solves everyday operational needs."
+      "I am an Information Systems student at Horizon University Indonesia and co-founder of JDNirwana. Before writing code, I map requirements, database schemas, and API contracts so the final app stays easy to maintain after launch. Recent work spans a headless CMS for Brava, a Midtrans-powered court booking system, a role-based POS, and a Flutter habit journal."
     ],
     "focus": [
-      "Spec-driven development workflow",
-      "Full-stack web & mobile apps",
-      "REST API & backend logic",
-      "Relational database modeling"
+      "Database schema & ERD modeling",
+      "REST API & payment webhooks",
+      "Full-stack Laravel & Next.js",
+      "Cross-platform Flutter apps"
     ],
-    "focusSubtitle": "Core software engineering habits",
-    "focusFooter": "Structured Specs & Clean Code",
+    "focusSubtitle": "How I approach every build",
+    "focusFooter": "Schema first, code second",
     "currentRole": {
       "badgeLabel": "Current Role",
       "role": "Co-founder · Full-Stack Developer",
       "organization": "JDNirwana",
       "period": "2026 - Present",
-      "summary": "Building full-stack web applications, structuring relational databases, and translating client specifications into maintainable software.",
+      "summary": "Leading full-stack architecture and delivery for client web platforms, REST APIs, and Midtrans payment integrations.",
       "url": "https://nirwana.biz.id",
       "footerLabel": "Open to internship opportunities"
     }
@@ -107,18 +107,19 @@
   },
   "footer": {
     "copyrightName": "Ferry Noer Hendriawan",
-    "closingLine": "Write with purpose. Build with care. Improve with every iteration."
+    "closingLine": "Make it work, make it right, make it fast.",
+    "closingAuthor": "Kent Beck"
   },
   "velocityScroll": [
-    "SOFTWARE DEVELOPER",
-    "SYSTEM ANALYST",
-    "IT ENTHUSIAST",
-    "FULLSTACK DEVELOPER"
+    "Full-Stack Web",
+    "Mobile Apps",
+    "REST API Design",
+    "Database Modeling"
   ],
   "spotify": {
     "listenbrainzUsername": "",
     "tagline": "NOW PLAYING",
-    "lore": "Kalau lagi senggang, intip apa yang lagi nemenin gw ngoding.",
+    "lore": "Whatever is playing while I code.",
     "defaultTrack": {
       "song": "Every Breath You Take",
       "artist": "The Police",

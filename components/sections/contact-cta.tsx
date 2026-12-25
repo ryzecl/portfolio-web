@@ -36,11 +36,11 @@ export function ContactCta({
   identity,
   badgeNumber = '04',
   badgeLabel = 'Collaboration & Opportunities',
-  title = 'Let’s build something practical.',
-  description = 'I am open to internship opportunities, full-stack or backend developer roles (especially Laravel, Next.js, and modern APIs), and collaborating on software projects.',
+  title = 'Open for internships and project work.',
+  description = 'Looking for software engineering internships, Laravel or Next.js roles, and freelance builds where clear specs matter.',
   primaryButtonText = 'Get in touch',
   primaryButtonHref = '/contact',
-  secondaryButtonText = 'Review full catalog',
+  secondaryButtonText = 'Browse All Projects',
   secondaryButtonHref = '/projects',
 }: ContactCtaProps) {
   const sectionRef = useRef<HTMLElement>(null);

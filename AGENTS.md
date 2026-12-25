@@ -36,6 +36,7 @@ Use the supplied reference screenshot as the primary visual direction. It is a r
 - Prefer CSS/Tailwind for visual styling. Add dependencies only when they provide clear value.
 
 ## Design guardrails
+- Use **Plus Jakarta Sans** exclusively for all typography across the entire site (display, body, labels, metadata, and `--font-mono` aliases). Do not load or add JetBrains Mono, Geist, Inter, or any other secondary typeface.
 - Match the reference's dark, restrained, editorial feeling: near-black canvas, fine borders, bright readable typography, large project imagery, and cobalt-blue accents.
 - Make the result distinctive through layout, typography, project numbering, metadata, and deliberate spacing—not excessive glow, gradients, glassmorphism, or animation.
 - The screenshot's example person, copy, website, avatars, and badges are not the user's content. Do not reproduce them.

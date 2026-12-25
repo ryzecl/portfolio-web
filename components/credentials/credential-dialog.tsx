@@ -8,6 +8,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import { CertificateItem } from '@/lib/types';
+import { Button } from '@/components/ui/button';
 import { ArrowUpRight } from 'lucide-react';
 
 interface CredentialDialogProps {
@@ -99,15 +100,16 @@ export function CredentialDialog({
           </div>
 
           {item.credentialUrl ? (
-            <a
+            <Button
               href={item.credentialUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface-raised hover:bg-accent-strong hover:text-white border border-border hover:border-accent-strong font-medium text-xs text-foreground transition-all duration-200 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent shrink-0"
+              external
+              variant="primary"
+              size="sm"
+              className="min-h-11 rounded-lg px-4 text-xs font-semibold shrink-0 group"
             >
               <span>Verify Official Credential</span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
-            </a>
+            </Button>
           ) : (
             <span className="text-xs text-muted font-mono italic">
               Verified Institutional Record

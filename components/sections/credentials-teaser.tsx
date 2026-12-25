@@ -6,6 +6,7 @@ import { CertificateItem } from '@/lib/types';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { CredentialDialog } from '@/components/credentials/credential-dialog';
 import { MagicBento, MagicBentoItem } from '@/components/ui/magic-bento';
+import { Button } from '@/components/ui/button';
 import { ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -183,8 +184,8 @@ export function CredentialsTeaser({
       <div ref={headerRef}>
         <SectionHeading
           eyebrow="LICENSES & CERTIFICATIONS"
-          title="Verified Credentials"
-          description="Industry-recognized certifications, AI cohort learning paths, and technical course completions."
+          title="Certifications & Licenses"
+          description="National web certification and completed programs in AI engineering, Python, and project management."
           className="mb-10 sm:mb-12"
         />
       </div>
@@ -214,16 +215,18 @@ export function CredentialsTeaser({
         className="pt-8 sm:pt-10 flex flex-col sm:flex-row items-center justify-between gap-4 border-t border-border/40 mt-8"
       >
         <span className="text-xs font-mono text-muted text-center sm:text-left">
-          Official accreditation records from national authorities and global tech institutions.
+          Includes verifiable credential IDs and issuing links for every record.
         </span>
 
-        <Link
+        <Button
           href="/credentials"
-          className="inline-flex items-center gap-2 px-6 py-3 rounded-full border border-border bg-surface hover:bg-surface-raised hover:border-accent font-semibold text-xs sm:text-sm text-foreground transition-all duration-200 shadow-xs group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent shrink-0"
+          variant="secondary"
+          size="md"
+          className="px-6 text-xs sm:text-sm font-semibold shrink-0 group"
         >
-          <span>View All Credentials Archive</span>
-          <ArrowUpRight className="w-4 h-4 text-muted group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-        </Link>
+          <span>View Full Resume &amp; Certs</span>
+          <ArrowUpRight className="w-4 h-4 text-muted group-hover:text-background group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+        </Button>
       </div>
 
       {/* Interactive Lightbox / Modal */}

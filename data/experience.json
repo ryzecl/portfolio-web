@@ -10,9 +10,9 @@
       "summary": "Leading full-stack web development, translating client specifications into maintainable web applications, relational database schemas, and REST APIs.",
       "responsibilities": [
         "Architect and engineer end-to-end fullstack web applications using Next.js, TypeScript, and Laravel.",
-        "Design scalable relational database schemas (MySQL) and develop robust RESTful APIs.",
+        "Design relational database schemas in MySQL and build versioned REST APIs.",
         "Integrate secure third-party services including payment gateways (Midtrans) and cloud deployment pipelines.",
-        "Translate client business requirements into intuitive, performant user interfaces."
+        "Turn client requirements into fast, accessible web interfaces."
       ],
       "technologies": ["Next.js", "TypeScript", "Laravel", "REST API", "MySQL", "Midtrans", "Tailwind CSS"],
       "url": "nirwana.biz.id"

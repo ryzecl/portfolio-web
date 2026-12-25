@@ -63,7 +63,7 @@
   --surface-muted: #f1f3f5;
   --foreground: #09090b;
   --muted: #52525b;
-  --muted-dark: #71717a;
+  --muted-dark: #5c5c66;
   --border: #e4e4e7;
   --border-subtle: #f4f4f5;
   --accent: #2563eb;
@@ -84,7 +84,7 @@
   --primary-foreground: #fafafa;
   --secondary: #f4f4f5;
   --secondary-foreground: #18181b;
-  --muted-foreground: #71717a;
+  --muted-foreground: #5c5c66;
   --accent-foreground: #09090b;
   --destructive: #ef4444;
   --destructive-foreground: #fafafa;
@@ -109,7 +109,7 @@
   --surface-muted: #20232b;
   --foreground: #f4f5f7;
   --muted: #a1a6b0;
-  --muted-dark: #71717a;
+  --muted-dark: #949aa6;
   --border: #292d35;
   --border-subtle: #1f2229;
   --accent: #60a5fa;
@@ -171,6 +171,10 @@ html:not(.dark) {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
+  }
+
+  .btn-liquid-ripple {
+    display: none;
   }
 }
 
@@ -366,6 +370,115 @@ body {
   animation: none;
   mix-blend-mode: normal;
   transform-origin: center;
+}
+
+/* Liquid Fill & Water Ripple CTA Buttons */
+.btn-liquid {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.btn-liquid:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.btn-liquid-fill {
+  position: absolute;
+  left: var(--liquid-x, 50%);
+  top: var(--liquid-y, 115%);
+  width: 240%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0);
+  transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: -1;
+  will-change: transform;
+}
+
+.btn-liquid:hover:not(:disabled) .btn-liquid-fill,
+.btn-liquid:focus-visible:not(:disabled) .btn-liquid-fill {
+  transform: translate(-50%, -50%) scale(1);
+}
+
+/* Primary: monochrome resting -> cobalt liquid flood + crisp white ink */
+.btn-liquid-primary .btn-liquid-fill {
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--accent-strong) 82%, #ffffff 18%) 0%,
+    var(--accent-strong) 62%
+  );
+}
+
+.btn-liquid-primary:hover:not(:disabled),
+.btn-liquid-primary:focus-visible:not(:disabled) {
+  color: #ffffff;
+  box-shadow: 0 8px 24px -10px rgba(37, 99, 235, 0.55);
+}
+
+/* Secondary / Outline: surface resting -> high-contrast ink liquid flood */
+.btn-liquid-secondary .btn-liquid-fill,
+.btn-liquid-outline .btn-liquid-fill {
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--foreground) 90%, var(--accent) 10%) 0%,
+    var(--foreground) 65%
+  );
+}
+
+.btn-liquid-secondary:hover:not(:disabled),
+.btn-liquid-secondary:focus-visible:not(:disabled),
+.btn-liquid-outline:hover:not(:disabled),
+.btn-liquid-outline:focus-visible:not(:disabled) {
+  color: var(--background);
+  border-color: var(--foreground);
+}
+
+/* Click / Tap Water Ripple */
+@keyframes liquid-water-ripple {
+  0% {
+    transform: translate(-50%, -50%) scale(0.15);
+    opacity: 0.45;
+  }
+  70% {
+    opacity: 0.16;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(2.8);
+    opacity: 0;
+  }
+}
+
+.btn-liquid-ripple {
+  position: absolute;
+  width: 120%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: -1;
+  background: radial-gradient(
+    circle,
+    transparent 35%,
+    rgba(255, 255, 255, 0.42) 68%,
+    rgba(255, 255, 255, 0) 74%
+  );
+  animation: liquid-water-ripple 0.65s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.btn-liquid-secondary .btn-liquid-ripple,
+.btn-liquid-outline .btn-liquid-ripple {
+  background: radial-gradient(
+    circle,
+    transparent 35%,
+    color-mix(in srgb, var(--background) 40%, transparent) 68%,
+    transparent 74%
+  );
 }
 
 /* Hide Next.js dev badge */

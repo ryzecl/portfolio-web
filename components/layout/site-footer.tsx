@@ -45,7 +45,8 @@ export function SiteFooter({ site }: SiteFooterProps) {
   const currentYear = new Date().getFullYear();
   const closingText =
     site.footer.closingLine ||
-    'Write with purpose. Build with care. Improve with every iteration.';
+    'Make it work, make it right, make it fast.';
+  const closingAuthor = site.footer.closingAuthor?.trim() || '';
   const copyrightText =
     site.footer.copyrightName?.toUpperCase() ||
     site.identity.name.toUpperCase();
@@ -87,11 +88,16 @@ export function SiteFooter({ site }: SiteFooterProps) {
       )}
 
       <div className="relative z-10 max-w-site mx-auto px-4 sm:px-6 lg:px-10 pt-12 pb-28 sm:py-16 lg:py-20 flex flex-col justify-between gap-10 sm:gap-14 lg:gap-16">
-        <div className="max-w-2xl">
+        <figure className="max-w-2xl">
           <blockquote className="italic text-xl sm:text-2xl md:text-3xl text-foreground/90 font-normal leading-snug sm:leading-relaxed tracking-normal text-pretty">
             &ldquo;{closingText}&rdquo;
           </blockquote>
-        </div>
+          {closingAuthor && (
+            <figcaption className="mt-2.5 text-xs font-mono uppercase tracking-widest text-muted">
+              <cite className="not-italic">{closingAuthor}</cite>
+            </figcaption>
+          )}
+        </figure>
 
         <div className="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2 text-center sm:text-left w-full">
           <p className="font-mono text-[11px] sm:text-xs tracking-widest uppercase text-foreground/80 select-none">

@@ -1,7 +1,12 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getCertificateCategories, getSiteData } from '@/lib/data';
-import { getPublicCertificates, getPublicTechStack } from '@/lib/queries';
+import {
+  getPublicCertificates,
+  getPublicEducations,
+  getPublicExperiences,
+  getPublicTechStack,
+} from '@/lib/queries';
 import { CredentialsClientView } from '@/components/credentials/credentials-client-view';
 import { JsonLd } from '@/components/ui/json-ld';
 
@@ -10,12 +15,12 @@ export const revalidate = 3600;
 export async function generateMetadata(): Promise<Metadata> {
   const site = getSiteData();
   const baseUrl = `https://${site.identity.domain}`;
-  const fullTitle = `Licenses & Credentials · ${site.identity.name}`;
+  const fullTitle = `Resume · ${site.identity.name}`;
   const description =
-    'A curated catalog of verified technical certifications, competitive cohorts, and engineering competencies achieved by Ferry Noer Hendriawan.';
+    'Resume, work experience, academic background, technical stack, and verified certifications for Ferry Noer Hendriawan.';
 
   return {
-    title: 'Licenses & Credentials',
+    title: 'Resume',
     description,
     openGraph: {
       title: fullTitle,
@@ -51,9 +56,11 @@ export default async function CredentialsPage() {
   const site = getSiteData();
   const baseUrl = `https://${site.identity.domain}`;
 
-  const [certificates, techStack] = await Promise.all([
+  const [certificates, techStack, experiences, educations] = await Promise.all([
     getPublicCertificates(),
     getPublicTechStack(),
+    getPublicExperiences(),
+    getPublicEducations(),
   ]);
 
   const certCategories = Array.from(
@@ -63,10 +70,10 @@ export default async function CredentialsPage() {
   const credentialsSchema = {
     '@context': 'https://schema.org',
     '@type': 'CollectionPage',
-    name: `Licenses & Credentials · ${site.identity.name}`,
+    name: `Resume · ${site.identity.name}`,
     url: `${baseUrl}/credentials`,
     description:
-      'Verified technical certifications, competitive cohorts, and engineering competencies.',
+      'Work experience, academic background, technical stack, and verified certifications.',
     author: {
       '@type': 'Person',
       name: site.identity.name,
@@ -81,6 +88,8 @@ export default async function CredentialsPage() {
         site={site}
         allCertificates={certificates}
         allSkillGroups={techStack.skillGroups}
+        experiences={experiences}
+        educations={educations}
         certCategories={
           certCategories.length > 0 ? certCategories : getCertificateCategories()
         }

@@ -224,14 +224,14 @@ export function TechStack({ contact, spotify, technologies = [] }: TechStackProp
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-accent" />
             <span className="text-xs font-mono uppercase tracking-widest text-muted font-medium">
-              Capabilities &amp; Ecosystem
+              Stack &amp; Activity
             </span>
           </div>
           <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground">
-            Technical Stack &amp; Activity
+            Tech Stack &amp; GitHub Activity
           </h2>
           <p className="text-sm sm:text-base text-muted max-w-2xl leading-relaxed">
-            Everyday technologies, frameworks, and architecture patterns used to engineer responsive frontends, secure backend APIs, and real-world digital solutions.
+            The tools I reach for most when building web apps, mobile clients, and REST APIs, plus my GitHub commit history.
           </p>
         </div>
       </div>

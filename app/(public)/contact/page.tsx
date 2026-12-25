@@ -1,7 +1,8 @@
 import React from 'react';
 import type { Metadata } from 'next';
 import { getSiteData } from '@/lib/data';
-import { SectionHeading } from '@/components/ui/section-heading';
+import { PageBreadcrumb } from '@/components/ui/page-breadcrumb';
+import { PageMotionScope } from '@/components/ui/page-motion';
 import { ContactForm } from '@/components/contact/contact-form';
 import { ContactBento } from '@/components/contact/contact-bento';
 import { JsonLd } from '@/components/ui/json-ld';
@@ -67,30 +68,56 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="relative min-h-screen pt-32 pb-24 sm:pt-40 sm:pb-32 bg-transparent text-foreground overflow-x-clip">
+    <PageMotionScope className="relative min-h-screen pt-24 pb-20 sm:pt-36 sm:pb-28 bg-transparent text-foreground overflow-x-clip">
       <JsonLd data={contactPageSchema} />
 
-      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 space-y-12 sm:space-y-16 relative z-10">
-        <SectionHeading
-          as="h1"
-          breadcrumb={[
-            { label: 'Home', href: '/' },
-            { label: 'Contact' },
-          ]}
-          title="Get In Touch"
-          description="Let's discuss internship opportunities, software engineering challenges, or collaborative web projects."
-        />
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
+        <div data-motion="breadcrumb">
+          <PageBreadcrumb
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Contact' },
+            ]}
+            rightElement={
+              <span className="font-mono text-xs text-muted uppercase tracking-wider">
+                UTC+7 · WIB
+              </span>
+            }
+          />
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
-          <div className="lg:col-span-6 w-full">
+        <header className="space-y-4 max-w-3xl mb-10 sm:mb-14">
+          <h1
+            data-motion="hero-line"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground text-balance"
+          >
+            Get in Touch
+          </h1>
+          <p
+            data-motion="hero-line"
+            className="text-base sm:text-lg text-muted leading-relaxed"
+          >
+            Reach out for internship opportunities, software engineering collaborations, or web and mobile project inquiries.
+          </p>
+        </header>
+
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
+          <div
+            data-motion="scroll-stagger"
+            data-motion-dir="x"
+            className="lg:col-span-5 w-full"
+          >
             <ContactBento site={site} />
           </div>
 
-          <div className="lg:col-span-6 w-full">
+          <div
+            data-motion="scroll-block"
+            className="lg:col-span-7 w-full"
+          >
             <ContactForm contactEmail={site.contact.email} />
           </div>
         </div>
       </div>
-    </div>
+    </PageMotionScope>
   );
 }

@@ -6,8 +6,7 @@
 - **Language**: TypeScript with strict mode (`strict: true`, zero build errors).
 - **Styling**: Tailwind CSS v4 (`@tailwindcss/postcss`, CSS-first configuration via `@theme`) with daisyUI v5 plugin.
 - **Typography**:
-  - Primary Sans: `Plus Jakarta Sans` (`--font-sans` loaded via `next/font/google`).
-  - Monospace: `JetBrains Mono` (`--font-mono`).
+  - Single Font Family: `Plus Jakarta Sans` exclusively (loaded once via `next/font/google` as `--font-plus-jakarta-sans`, aliased across `--font-sans`, `--font-mono`, `--font-serif`, and `--font-jakarta`). Do not load `JetBrains Mono` or other secondary fonts.
 - **Animation & Motion**:
   - GSAP 3 with ScrollTrigger (`start: 'top 85%'`, `toggleActions: 'play none none reverse'`, `power3.out`).
   - React Bits creative UI components (VelocityScroll, GradualBlur).
@@ -34,7 +33,7 @@
 
 ```text
 app/
-  layout.tsx                     # Root layout, Google Fonts (Plus Jakarta Sans & JetBrains Mono), SEO meta
+  layout.tsx                     # Root layout, Google Font (Plus Jakarta Sans only), SEO meta
   page.tsx                       # Homepage (Hero, Velocity Scroll, About Me, Featured 4, Exp/Edu, TechStack)
   globals.css                    # Tailwind v4 theme tokens, color definitions, scrollbar behavior
   about/page.tsx                 # Detailed biography, timeline, education, and tooling matrix

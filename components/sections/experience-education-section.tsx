@@ -280,7 +280,7 @@ export function ExperienceEducationSection({
             <div className="flex items-center gap-2">
               <span className="w-2.5 h-2.5 rounded-full bg-accent" />
               <span className="text-xs font-mono uppercase tracking-widest text-muted font-medium">
-                Career &amp; Practical Journey
+                Work &amp; Agency Track
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground">
@@ -649,7 +649,7 @@ export function ExperienceEducationSection({
                       {achievementsList && achievementsList.length > 0 && (
                         <div className="space-y-2 pt-1">
                           <span className="text-[11px] font-mono uppercase tracking-wider text-muted font-semibold block">
-                            Key Distinctions &amp; Honors:
+                            Honors &amp; Distinctions:
                           </span>
                           <ul className="space-y-2 text-xs sm:text-sm text-foreground/90 max-w-3xl">
                             {achievementsList.map((ach: string, aIdx: number) => (

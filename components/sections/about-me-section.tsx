@@ -5,6 +5,7 @@ import Link from 'next/link';
 import dynamic from 'next/dynamic';
 import { SiteIdentity, ContactData, AboutData, EducationItem, ExperienceItem } from '@/lib/types';
 import { formatExperienceDate } from '@/lib/utils';
+import { Button } from '@/components/ui/button';
 import {
   ArrowRight,
   ArrowUpRight,
@@ -133,13 +134,15 @@ export function AboutMeSection({
 
   const name = about?.name || identity.name;
   const statusSubtitle = about?.status || identity.title || 'Information Systems · Software Developer';
+  const sectionHeading = about?.heading || 'Plan the System.\nShip the App.';
+  const sectionHeadingLines = sectionHeading.split('\n');
   const sectionSubheading =
     about?.subheading ||
-    'Connecting structured system specifications with practical web and mobile software development.';
+    'Requirements, schemas, and API contracts come before the first line of code.';
   const description =
     about?.description ||
     about?.paragraphs?.[0] ||
-    'I am an Information Systems student and Full-Stack Developer focused on building practical web and mobile applications. I work with a structured, spec-driven approach: clarifying requirements, planning database schemas and API contracts before writing code, and delivering clean, maintainable software that solves everyday operational needs.';
+    'I am an Information Systems student at Horizon University Indonesia and co-founder of JDNirwana. Before writing code, I map requirements, database schemas, and API contracts so the final app stays easy to maintain after launch. Recent work spans a headless CMS for Brava, a Midtrans-powered court booking system, a role-based POS, and a Flutter habit journal.';
 
   const isCurrentRole = experience ? Boolean(experience.current) : true;
   const roleBadgeLabel =
@@ -176,21 +179,21 @@ export function AboutMeSection({
   const roleSummary =
     experience?.summary ||
     about?.currentRole?.summary ||
-    'Building full-stack web applications, structuring relational databases, and translating client specifications into maintainable software.';
+    'Leading full-stack architecture and delivery for client web platforms, REST APIs, and Midtrans payment integrations.';
   const roleFooterLabel =
     identity.statusLabel ||
     about?.currentRole?.footerLabel ||
     'Open to internship opportunities';
 
   const defaultFocus = [
-    'Spec-driven development workflow',
-    'Full-stack web & mobile apps',
-    'REST API & backend logic',
-    'Relational database modeling',
+    'Database schema & ERD modeling',
+    'REST API & payment webhooks',
+    'Full-stack Laravel & Next.js',
+    'Cross-platform Flutter apps',
   ];
   const focusAreas = about?.focus && about.focus.length > 0 ? about.focus : defaultFocus;
-  const focusSubtitle = about?.focusSubtitle || 'Core software engineering habits';
-  const focusFooter = about?.focusFooter || 'Structured Specs & Clean Code';
+  const focusSubtitle = about?.focusSubtitle || 'How I approach every build';
+  const focusFooter = about?.focusFooter || 'Schema first, code second';
 
   useEffect(() => {
     if (typeof window !== 'undefined') {
@@ -247,7 +250,12 @@ export function AboutMeSection({
               </span>
             </div>
             <h2 className="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground leading-[1.08]">
-              Software, Systems &<br />Real-World Needs
+              {sectionHeadingLines.map((line, i) => (
+                <React.Fragment key={i}>
+                  {i > 0 && <br />}
+                  {line}
+                </React.Fragment>
+              ))}
             </h2>
           </div>
 
@@ -323,23 +331,26 @@ export function AboutMeSection({
                 {/* CTAs */}
                 <div className="flex flex-wrap items-center gap-3">
                   {contact.cv && (
-                    <a
+                    <Button
                       href={contact.cv}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="inline-flex items-center justify-center min-h-11 gap-2 px-4 py-2.5 rounded-xl bg-surface-raised border border-border hover:border-accent/60 text-xs font-semibold text-foreground transition-all duration-200 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                      external
+                      variant="secondary"
+                      size="sm"
+                      className="min-h-11 rounded-xl px-4 text-xs font-semibold group"
                     >
-                      <FileText className="w-3.5 h-3.5 text-accent dark:text-blue-400" />
+                      <FileText className="w-3.5 h-3.5 text-accent dark:text-blue-400 group-hover:text-background transition-colors" />
                       <span>View Resume</span>
-                    </a>
+                    </Button>
                   )}
-                  <Link
+                  <Button
                     href="#contact"
-                    className="inline-flex items-center justify-center min-h-11 gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background hover:bg-accent-strong hover:text-white text-xs font-semibold transition-all duration-200 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    variant="primary"
+                    size="sm"
+                    className="min-h-11 rounded-xl px-4 text-xs font-semibold group"
                   >
                     <span>Get in Touch</span>
-                    <ArrowRight className="w-3.5 h-3.5" />
-                  </Link>
+                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" />
+                  </Button>
                 </div>
               </div>
             </div>

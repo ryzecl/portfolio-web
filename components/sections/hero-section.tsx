@@ -10,6 +10,7 @@ import { ArrowRight } from 'lucide-react';
 import { IndonesiaFlag } from '@/components/ui/indonesia-flag';
 import { TechText } from '@/components/ui/tech-text';
 import { ShinyText } from '@/components/ui/shiny-text';
+import { Button } from '@/components/ui/button';
 
 const ParticleRays = dynamic(
   () => import('@/components/ui/particle-rays').then((mod) => mod.ParticleRays),
@@ -277,16 +278,19 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
           <div className="mt-8 sm:mt-12 lg:mt-14 pt-2 sm:pt-4 flex flex-col items-center sm:items-start md:flex-row md:items-center md:justify-between gap-6 sm:gap-8 w-full">
             {/* Left: Action Button */}
             <div className="flex items-center justify-center sm:justify-start">
-              <Link
+              <Button
                 href={hero.primaryCta?.href || '#about-me'}
-                {...(hero.primaryCta?.href?.startsWith('http') || hero.primaryCta?.href?.endsWith('.pdf')
-                  ? { target: '_blank', rel: 'noopener noreferrer' }
-                  : {})}
-                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 shadow-sm transition-all active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+                external={Boolean(
+                  hero.primaryCta?.href?.startsWith('http') ||
+                    hero.primaryCta?.href?.endsWith('.pdf')
+                )}
+                variant="primary"
+                size="md"
+                className="group px-6 py-3 text-sm"
               >
                 <span>{hero.primaryCta?.label || 'View More'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />
-              </Link>
+              </Button>
             </div>
 
             {/* Right: Concise Description Paragraph */}

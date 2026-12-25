@@ -4,6 +4,7 @@ import React, { useState, useEffect, useMemo } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import { cn } from '@/lib/utils';
 import { SpotifyModal } from '@/components/ui/spotify-modal';
+import { Button } from '@/components/ui/button';
 import { SpotifyData } from '@/lib/types';
 
 interface ContributionDay {
@@ -153,16 +154,17 @@ export function GitHubCalendarCard({
           <SpotifyModal spotifyData={spotify} className="flex-1 sm:flex-initial justify-between sm:justify-start" />
 
           {/* View GitHub Link Button */}
-          <a
+          <Button
             href={githubUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 rounded-full bg-surface-raised border border-border text-xs sm:text-sm font-mono font-medium text-foreground hover:border-accent hover:text-accent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent shadow-2xs flex-1 sm:flex-initial"
+            external
+            variant="secondary"
+            size="sm"
+            className="flex-1 sm:flex-initial font-mono text-xs sm:text-sm px-3.5 sm:px-4 group"
           >
             <GitHubIcon />
             <span>View GitHub</span>
-            <ArrowUpRight className="w-3.5 h-3.5" />
-          </a>
+            <ArrowUpRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+          </Button>
         </div>
       </div>
 

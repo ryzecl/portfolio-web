@@ -4,6 +4,7 @@ import React, { useEffect, useRef } from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { ProjectItem } from '@/lib/types';
+import { Button } from '@/components/ui/button';
 import { ArrowUpRight } from 'lucide-react';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -92,7 +93,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
           </div>
 
           <p className="text-xs sm:text-sm text-muted max-w-sm md:text-right leading-relaxed text-pretty">
-            A curated selection showcasing practical engineering, user experience design, and real-world results.
+            Four shipped projects across company websites, booking systems, retail operations, and mobile productivity.
           </p>
         </div>
 
@@ -158,13 +159,15 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
 
         {/* Centered "View All Projects" CTA Button */}
         <div ref={ctaRef} className="pt-6 sm:pt-8 flex justify-center">
-          <Link
+          <Button
             href="/projects"
-            className="inline-flex items-center gap-2.5 px-8 py-3.5 rounded-full border border-border bg-surface hover:bg-surface-raised hover:border-accent font-semibold text-sm text-foreground transition-all duration-200 shadow-xs group focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+            variant="secondary"
+            size="lg"
+            className="px-8 text-sm font-semibold group"
           >
             <span>View All Projects</span>
-            <ArrowUpRight className="w-4 h-4 text-muted group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-transform" />
-          </Link>
+            <ArrowUpRight className="w-4 h-4 text-muted group-hover:text-background group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all" />
+          </Button>
         </div>
       </div>
     </section>

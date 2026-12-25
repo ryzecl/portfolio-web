@@ -31,7 +31,7 @@ export function PageBreadcrumb({
   return (
     <div
       className={cn(
-        'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 mb-8 sm:mb-12 border-b border-border/70',
+        'flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-5 mb-8 sm:mb-10 border-b border-border/80',
         className
       )}
     >
@@ -54,7 +54,7 @@ export function PageBreadcrumb({
                     <BreadcrumbLink asChild>
                       <Link
                         href={item.href}
-                        className="flex items-center gap-1.5 text-muted hover:text-foreground transition-colors"
+                        className="flex items-center gap-1.5 min-h-8 text-muted hover:text-foreground transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm px-0.5"
                       >
                         {Icon && <Icon className="w-3.5 h-3.5 text-muted/70 shrink-0" />}
                         <span>{item.label}</span>

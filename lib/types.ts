@@ -89,6 +89,7 @@ export interface ContactData {
 export interface FooterData {
   copyrightName: string;
   closingLine: string;
+  closingAuthor?: string;
 }
 
 export interface SpotifyTrack {

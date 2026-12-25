@@ -3,9 +3,10 @@ import type { Metadata } from 'next';
 import { getSiteData } from '@/lib/data';
 import { getPublicProjects } from '@/lib/queries';
 import { ProjectFilters } from '@/components/projects/project-filters';
-import { SectionHeading } from '@/components/ui/section-heading';
+import { PageBreadcrumb } from '@/components/ui/page-breadcrumb';
 import { JsonLd } from '@/components/ui/json-ld';
 import { ContactCta } from '@/components/sections/contact-cta';
+import { PageMotionScope } from '@/components/ui/page-motion';
 
 export const revalidate = 3600;
 
@@ -78,18 +79,37 @@ export default async function ProjectsPage() {
   };
 
   return (
-    <div className="relative min-h-screen pt-32 sm:pt-40 bg-transparent text-foreground overflow-x-clip">
+    <PageMotionScope className="relative min-h-screen pt-24 sm:pt-36 bg-transparent text-foreground overflow-x-clip">
       <JsonLd data={collectionSchema} />
       <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 relative z-10">
-        <SectionHeading
-          as="h1"
-          breadcrumb={[
-            { label: 'Home', href: '/' },
-            { label: 'Projects' },
-          ]}
-          title="All Projects"
-          description="A comprehensive archive of client deliverables, full-stack applications, and technical prototypes."
-        />
+        <div data-motion="breadcrumb">
+          <PageBreadcrumb
+            items={[
+              { label: 'Home', href: '/' },
+              { label: 'Projects' },
+            ]}
+            rightElement={
+              <span className="font-mono text-xs text-muted uppercase tracking-wider">
+                {String(projects.length).padStart(2, '0')} ARCHIVED WORKS
+              </span>
+            }
+          />
+        </div>
+
+        <header className="space-y-4 max-w-3xl mb-10 sm:mb-12">
+          <h1
+            data-motion="hero-line"
+            className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground text-balance"
+          >
+            All Projects
+          </h1>
+          <p
+            data-motion="hero-line"
+            className="text-base sm:text-lg text-muted leading-relaxed"
+          >
+            A comprehensive archive of client deliverables, full-stack applications, and technical prototypes.
+          </p>
+        </header>
 
         <ProjectFilters
           initialProjects={projects}
@@ -98,8 +118,15 @@ export default async function ProjectsPage() {
       </div>
 
       <div className="relative z-10">
-        <ContactCta contact={site.contact} identity={site.identity} />
+        <ContactCta
+          contact={site.contact}
+          identity={site.identity}
+          badgeNumber={null}
+          badgeLabel="Next Step"
+          secondaryButtonText="View Resume & Credentials"
+          secondaryButtonHref="/credentials"
+        />
       </div>
-    </div>
+    </PageMotionScope>
   );
 }

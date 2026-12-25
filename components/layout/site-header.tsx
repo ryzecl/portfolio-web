@@ -8,6 +8,7 @@ import { SiteData } from '@/lib/types';
 import { cn } from '@/lib/utils';
 import { ThemeToggle } from '@/components/ui/theme-toggle';
 import { SpotifyIsland } from '@/components/ui/spotify-island';
+import { Button } from '@/components/ui/button';
 
 interface SiteHeaderProps {
   site: SiteData;
@@ -134,6 +135,11 @@ export function SiteHeader({ site }: SiteHeaderProps) {
             onMouseMove={handleMouseMove}
             onClick={handleClick}
             onFocus={handleMouseEnter}
+            onBlur={(e) => {
+              if (!e.currentTarget.contains(e.relatedTarget as Node | null)) {
+                setIsHovered(false);
+              }
+            }}
             className={cn(
               'pointer-events-auto flex items-center h-[42px] rounded-full bg-surface/90 backdrop-blur-md border border-border shadow-md transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] select-none',
               isCollapsed
@@ -160,9 +166,9 @@ export function SiteHeader({ site }: SiteHeaderProps) {
               aria-hidden="true"
               title="Hover to expand navigation"
             >
-              <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-[pulse_1.4s_ease-in-out_infinite]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-[pulse_1.4s_ease-in-out_0.25s_infinite]" />
-              <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 animate-[pulse_1.4s_ease-in-out_0.5s_infinite]" />
+              <span className="w-1.5 h-1.5 rounded-full bg-foreground/55 transition-colors" />
+              <span className="w-1.5 h-1.5 rounded-full bg-foreground/55 transition-colors" />
+              <span className="w-1.5 h-1.5 rounded-full bg-foreground/55 transition-colors" />
             </div>
 
             {/* Navigation Cluster: Desktop expandable links + CTA */}
@@ -200,19 +206,16 @@ export function SiteHeader({ site }: SiteHeaderProps) {
               </nav>
 
               {/* Let's Collaborate Action Button */}
-              <Link
+              <Button
                 href="/contact"
-                className={cn(
-                  'inline-flex items-center gap-1.5 text-xs font-semibold px-4 py-1.5 rounded-full transition-all duration-200 shadow-xs shrink-0 ml-1',
-                  pathname === '/contact'
-                    ? 'bg-foreground text-background shadow-sm'
-                    : 'bg-foreground text-background hover:opacity-80'
-                )}
+                variant="primary"
+                size="sm"
+                className="min-h-8 py-1.5 px-4 text-xs shrink-0 ml-1 group"
                 title="Let's Collaborate"
               >
                 <span>Let&apos;s Collaborate</span>
-                <ArrowUpRight className="w-3.5 h-3.5" />
-              </Link>
+                <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+              </Button>
             </div>
           </div>
 

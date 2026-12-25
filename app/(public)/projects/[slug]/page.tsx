@@ -11,6 +11,7 @@ import {
 import { ProjectMediaViewer } from '@/components/projects/project-media-viewer';
 import { JsonLd } from '@/components/ui/json-ld';
 import { PageBreadcrumb } from '@/components/ui/page-breadcrumb';
+import { PageMotionScope, ReadingProgressBar } from '@/components/ui/page-motion';
 import { FormattedPoint } from '@/components/ui/dynamic-point-list';
 import { ContactCta } from '@/components/sections/contact-cta';
 import { Badge } from '@/components/ui/badge';
@@ -22,14 +23,12 @@ import {
   ArrowLeft,
   ArrowRight,
   ExternalLink,
-  Workflow,
   CheckCircle2,
   Terminal,
   Cpu,
   Layers,
 } from 'lucide-react';
 import { GithubIcon } from '@/components/ui/icons';
-import { cn } from '@/lib/utils';
 
 export const revalidate = 3600;
 export const dynamicParams = true;
@@ -157,56 +156,70 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   };
 
   return (
-    <div className="relative min-h-screen pt-28 sm:pt-36 bg-transparent text-foreground overflow-x-clip">
-      <JsonLd data={projectSchema} />
+    <>
+      <ReadingProgressBar />
+      <PageMotionScope className="relative min-h-screen pt-24 sm:pt-36 bg-transparent text-foreground overflow-x-clip">
+        <JsonLd data={projectSchema} />
 
-      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 space-y-12 sm:space-y-16 relative z-10">
-        {/* Top Breadcrumb & Index Bar */}
-        <PageBreadcrumb
-          items={[
-            { label: 'Home', href: '/' },
-            { label: 'Projects', href: '/projects' },
-            { label: project.title },
-          ]}
-          rightElement={
-            <div className="flex items-center gap-2 font-mono text-xs text-muted">
-              <span className="text-foreground font-semibold">PROJECT {projectNumber}</span>
-              <span>/</span>
-              <span>{totalProjects}</span>
-            </div>
-          }
-          className="pb-6 border-b border-border/80 mb-0"
-        />
-
-        {/* Hero Header Area */}
-        <header className="space-y-6">
-          <div className="flex flex-wrap items-center gap-2.5">
-            <Badge variant="secondary" className="uppercase tracking-wider">
-              {project.category}
-            </Badge>
-            <Badge
-              variant={project.status === 'Completed' ? 'success' : 'accent'}
-            >
-              {project.status}
-            </Badge>
-            {project.year && (
-              <Badge variant="outline" className="text-muted">
-                {project.year}
-              </Badge>
-            )}
+        <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-14 relative z-10">
+          {/* Top Breadcrumb & Index Bar */}
+          <div data-motion="breadcrumb">
+            <PageBreadcrumb
+              items={[
+                { label: 'Home', href: '/' },
+                { label: 'Projects', href: '/projects' },
+                { label: project.title },
+              ]}
+              rightElement={
+                <div className="flex items-center gap-2 font-mono text-xs text-muted">
+                  <span className="text-foreground font-semibold">PROJECT {projectNumber}</span>
+                  <span>/</span>
+                  <span>{totalProjects}</span>
+                </div>
+              }
+              className="pb-6 border-b border-border/80 mb-0"
+            />
           </div>
 
-          <h1 className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground text-balance">
-            {project.title}
-          </h1>
+          {/* Hero Header Area */}
+          <header className="space-y-6">
+            <div data-motion="hero-line" className="flex flex-wrap items-center gap-2.5">
+              <Badge variant="secondary" className="uppercase tracking-wider">
+                {project.category}
+              </Badge>
+              <Badge
+                variant={project.status === 'Completed' ? 'success' : 'accent'}
+              >
+                {project.status}
+              </Badge>
+              {project.year && (
+                <Badge variant="outline" className="text-muted">
+                  {project.year}
+                </Badge>
+              )}
+            </div>
 
-          <p className="text-lg sm:text-xl text-muted leading-relaxed max-w-3xl font-normal">
-            {project.description || project.summary}
-          </p>
-        </header>
+            <h1
+              data-motion="hero-line"
+              className="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight text-foreground text-balance"
+            >
+              {project.title}
+            </h1>
 
-        {/* Media Viewer Showcase */}
-        <section aria-label="Project Visual Showcase" className="space-y-3">
+            <p
+              data-motion="hero-line"
+              className="text-lg sm:text-xl text-muted leading-relaxed max-w-3xl font-normal"
+            >
+              {project.description || project.summary}
+            </p>
+          </header>
+
+          {/* Media Viewer Showcase */}
+          <section
+            data-motion="media-reveal"
+            aria-label="Project Visual Showcase"
+            className="space-y-3"
+          >
           <div className="flex items-center justify-between text-xs font-mono text-muted px-1">
             <span className="uppercase tracking-wider">Interface & Visual Architecture</span>
             <span className="text-accent font-medium">
@@ -223,87 +236,142 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
           />
         </section>
 
+        {/* Mobile Quick Specs & Action Strip */}
+        <div
+          data-motion="scroll-block"
+          className="lg:hidden rounded-2xl border border-border bg-surface p-5 space-y-4"
+        >
+          <div className="grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <span className="text-[11px] font-mono text-muted uppercase tracking-wider block">
+                Role
+              </span>
+              <p className="text-sm font-semibold text-foreground mt-0.5">
+                {project.role}
+              </p>
+            </div>
+            <div>
+              <span className="text-[11px] font-mono text-muted uppercase tracking-wider block">
+                Timeline
+              </span>
+              <p className="text-sm font-semibold text-foreground mt-0.5">
+                {project.year || '2026'} · {project.status}
+              </p>
+            </div>
+          </div>
+
+          {hasAnyLink && (
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-3 border-t border-border/80">
+              {hasDemo && (
+                <Button
+                  variant="primary"
+                  size="md"
+                  href={project.links.demo}
+                  external
+                  className="w-full min-h-11 rounded-xl justify-between cursor-pointer"
+                >
+                  <span>Visit Live Demo</span>
+                  <ExternalLink className="w-4 h-4" aria-hidden="true" />
+                </Button>
+              )}
+              {hasRepo && (
+                <Button
+                  variant="secondary"
+                  size="md"
+                  href={project.links.repository}
+                  external
+                  className="w-full min-h-11 rounded-xl justify-between cursor-pointer"
+                >
+                  <span>Repository</span>
+                  <GithubIcon className="w-4 h-4" />
+                </Button>
+              )}
+            </div>
+          )}
+        </div>
+
         {/* Two-Column Editorial Case Study Section */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-start pt-2">
           {/* Left Column: Deep Dive Narrative (8 cols) */}
-          <div className="lg:col-span-8 space-y-10">
-            {/* The Problem & Solution Breakdown */}
-            <div className="space-y-6">
-              <div className="space-y-2">
+          <div className="lg:col-span-8 space-y-12">
+            {/* The Problem & Solution Breakdown (Editorial Split) */}
+            <div className="space-y-5">
+              <div className="space-y-1.5">
                 <span className="text-xs font-mono uppercase tracking-wider text-accent font-bold">
                   01 / Engineering Context
                 </span>
                 <h2 className="text-2xl font-bold text-foreground tracking-tight">
-                  Problem & Technical Response
+                  Problem &amp; Technical Response
                 </h2>
               </div>
 
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <Card className="rounded-3xl border-border bg-surface shadow-xs">
-                  <CardHeader className="space-y-2 pb-3">
-                    <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted">
-                      <Terminal className="w-3.5 h-3.5 text-accent" />
-                      <span>The Challenge</span>
-                    </div>
-                    <CardTitle className="text-base font-bold text-foreground">
-                      What needed solving
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                      {project.problem}
-                    </p>
-                  </CardContent>
-                </Card>
+              <div
+                data-motion="scroll-stagger"
+                className="border-t border-border pt-6 grid grid-cols-1 sm:grid-cols-2 gap-8"
+              >
+                <div data-motion-item className="space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted">
+                    <Terminal className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                    <span>The Challenge</span>
+                  </div>
+                  <h3 className="text-base font-bold text-foreground">
+                    What needed solving
+                  </h3>
+                  <p className="text-sm text-muted leading-relaxed">
+                    {project.problem}
+                  </p>
+                </div>
 
-                <Card className="rounded-3xl border-border bg-surface shadow-xs">
-                  <CardHeader className="space-y-2 pb-3">
-                    <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted">
-                      <Cpu className="w-3.5 h-3.5 text-accent" />
-                      <span>The Solution</span>
-                    </div>
-                    <CardTitle className="text-base font-bold text-foreground">
-                      Technical execution
-                    </CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                      {project.solution}
-                    </p>
-                  </CardContent>
-                </Card>
+                <div data-motion-item className="space-y-2.5">
+                  <div className="inline-flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-muted">
+                    <Cpu className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+                    <span>The Solution</span>
+                  </div>
+                  <h3 className="text-base font-bold text-foreground">
+                    Technical execution
+                  </h3>
+                  <p className="text-sm text-muted leading-relaxed">
+                    {project.solution}
+                  </p>
+                </div>
               </div>
             </div>
 
             {/* Architecture Pipeline if available */}
             {project.architecture && project.architecture.length > 0 && (
-              <div className="space-y-4 pt-2">
+              <div className="space-y-4">
                 <div className="flex items-center justify-between">
                   <div className="space-y-1">
                     <span className="text-xs font-mono uppercase tracking-wider text-accent font-bold">
-                      02 / Architecture & Data Flow
+                      02 / Architecture &amp; Data Flow
                     </span>
-                    <h3 className="text-xl font-bold text-foreground tracking-tight">
-                      Pipeline & Component Topology
-                    </h3>
+                    <h2 className="text-xl font-bold text-foreground tracking-tight">
+                      Pipeline &amp; Component Topology
+                    </h2>
                   </div>
                   <div className="hidden sm:flex items-center gap-2 text-xs font-mono text-muted">
                     <span>Horizontal Flow</span>
-                    <ArrowRight className="w-3.5 h-3.5 text-accent" />
+                    <ArrowRight className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
                   </div>
                 </div>
 
-                <Card className="rounded-3xl border-border bg-surface shadow-xs overflow-hidden">
+                <Card className="rounded-2xl border-border bg-surface shadow-xs overflow-hidden">
                   <CardContent className="p-4 sm:p-6 space-y-4">
-                    {/* Horizontal Scroller Container */}
                     <div className="relative">
                       <div className="overflow-x-auto pb-2 -mx-1 px-1">
-                        <div className="flex items-center min-w-max gap-3 py-1">
+                        <div
+                          data-motion="scroll-stagger"
+                          data-motion-dir="x"
+                          className="flex items-center min-w-max gap-3 py-1"
+                        >
                           {project.architecture.map((node, i) => (
                             <React.Fragment key={node}>
-                              <div className="w-56 sm:w-64 p-4 rounded-2xl bg-surface-raised border border-border/80 hover:border-accent/40 transition-colors shadow-2xs shrink-0 flex flex-col justify-between min-h-26.25">
+                              <div
+                                data-motion-item
+                                className="w-56 sm:w-64 p-4 rounded-xl bg-surface-raised border border-border/80 hover:border-accent/40 transition-colors shrink-0 flex flex-col justify-between min-h-26.25"
+                              >
                                 <div className="flex items-center justify-between gap-2 mb-2">
-                                  <span className="text-[10px] font-mono text-accent font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-accent/10 border border-accent/20">
+                                  <span className="text-[10px] font-mono text-accent font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-accent/10 border border-accent/20">
                                     Stage 0{i + 1}
                                   </span>
                                   <span className="text-[10px] font-mono text-muted">
@@ -316,10 +384,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                               </div>
 
                               {i < project.architecture!.length - 1 && (
-                                <div className="flex items-center justify-center shrink-0 px-0.5 text-muted">
+                                <div className="flex items-center justify-center shrink-0 px-0.5 text-muted" aria-hidden="true">
                                   <div className="flex items-center gap-1.5">
                                     <div className="w-3 h-px bg-border" />
-                                    <div className="w-6 h-6 rounded-full bg-surface-raised border border-border flex items-center justify-center text-accent shadow-2xs">
+                                    <div className="w-6 h-6 rounded-full bg-surface-raised border border-border flex items-center justify-center text-accent">
                                       <ArrowRight className="w-3 h-3" />
                                     </div>
                                     <div className="w-3 h-px bg-border" />
@@ -332,11 +400,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                       </div>
                     </div>
 
-                    {/* Bottom Helper Bar */}
                     <div className="flex items-center justify-between pt-2 border-t border-border/60 text-[11px] font-mono text-muted">
                       <span>End-to-End Execution Sequence</span>
-                      <span className="text-[10px] text-muted">
-                        ← Scroll horizontally to inspect full flow →
+                      <span className="text-[11px] text-muted">
+                        Scroll horizontally to inspect full flow
                       </span>
                     </div>
                   </CardContent>
@@ -344,64 +411,75 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               </div>
             )}
 
-            {/* Delivered Features / Capabilities */}
+            {/* Delivered Features / Capabilities (Editorial Hairline List) */}
             {project.highlights && project.highlights.length > 0 && (
-              <div className="space-y-4 pt-2">
+              <div className="space-y-4">
                 <div className="space-y-1">
                   <span className="text-xs font-mono uppercase tracking-wider text-accent font-bold">
                     03 / Key Deliverables
                   </span>
-                  <h3 className="text-xl font-bold text-foreground tracking-tight">
-                    Core Capabilities & Features
-                  </h3>
+                  <h2 className="text-xl font-bold text-foreground tracking-tight">
+                    Core Capabilities &amp; Features
+                  </h2>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <ul
+                  data-motion="scroll-stagger"
+                  className="border-t border-border pt-5 grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4"
+                >
                   {project.highlights.map((highlight, idx) => (
-                    <div
+                    <li
                       key={idx}
-                      className="p-4 rounded-2xl bg-surface border border-border flex items-start gap-3 shadow-2xs"
+                      data-motion-item
+                      className="flex items-start gap-3"
                     >
-                      <CheckCircle2 className="w-4 h-4 text-accent mt-0.5 shrink-0" />
+                      <CheckCircle2
+                        className="w-4 h-4 text-accent mt-1 shrink-0"
+                        aria-hidden="true"
+                      />
                       <FormattedPoint
                         text={highlight}
-                        className="text-xs sm:text-sm text-foreground/90 leading-relaxed font-medium"
+                        className="text-sm text-foreground/90 leading-relaxed"
                       />
-                    </div>
+                    </li>
                   ))}
-                </div>
+                </ul>
               </div>
             )}
 
-            {/* Contribution & Role Narrative */}
+            {/* Contribution & Role Narrative (Editorial Prose Block) */}
             {project.contribution && (
-              <div className="space-y-4 pt-2">
+              <div className="space-y-4">
                 <div className="space-y-1">
                   <span className="text-xs font-mono uppercase tracking-wider text-accent font-bold">
-                    04 / Role & Ownership
+                    04 / Role &amp; Ownership
                   </span>
-                  <h3 className="text-xl font-bold text-foreground tracking-tight">
+                  <h2 className="text-xl font-bold text-foreground tracking-tight">
                     Engineering Contribution
-                  </h3>
+                  </h2>
                 </div>
 
-                <Card className="rounded-3xl border-border bg-surface shadow-xs">
-                  <CardContent className="p-6">
-                    <p className="text-xs sm:text-sm text-muted leading-relaxed">
-                      {project.contribution}
-                    </p>
-                  </CardContent>
-                </Card>
+                <div
+                  data-motion="scroll-block"
+                  className="border-l-2 border-accent/60 pl-5 py-1"
+                >
+                  <p className="text-sm sm:text-base text-muted leading-relaxed">
+                    {project.contribution}
+                  </p>
+                </div>
               </div>
             )}
           </div>
 
-          {/* Right Column: Project Specifications Sidebar (4 cols, Sticky) */}
+          {/* Right Column: Project Specifications Sidebar (4 cols, Sticky on Desktop) */}
           <aside className="lg:col-span-4 space-y-6 lg:sticky lg:top-28">
-            <Card className="rounded-3xl border-border bg-surface shadow-sm overflow-hidden">
+            <Card
+              data-motion="scroll-block"
+              className="rounded-2xl border-border bg-surface shadow-sm overflow-hidden"
+            >
               <CardHeader className="pb-4">
                 <CardTitle className="text-sm font-mono uppercase tracking-wider text-muted font-medium flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-accent" />
+                  <Layers className="w-4 h-4 text-accent" aria-hidden="true" />
                   <span>Project Specs</span>
                 </CardTitle>
               </CardHeader>
@@ -431,7 +509,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
                 <div>
                   <span className="text-[10px] text-muted uppercase tracking-wider block">
-                    Timeline & Status
+                    Timeline &amp; Status
                   </span>
                   <div className="flex items-center gap-2 mt-1">
                     <Badge variant="outline">{project.year || '2026'}</Badge>
@@ -472,25 +550,25 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
                       {hasDemo && (
                         <Button
                           variant="primary"
-                          size="sm"
+                          size="md"
                           href={project.links.demo}
                           external
-                          className="w-full rounded-xl justify-between cursor-pointer"
+                          className="w-full min-h-11 rounded-xl justify-between cursor-pointer"
                         >
                           <span>Visit Live Demo</span>
-                          <ExternalLink className="w-3.5 h-3.5" />
+                          <ExternalLink className="w-4 h-4" aria-hidden="true" />
                         </Button>
                       )}
                       {hasRepo && (
                         <Button
                           variant="secondary"
-                          size="sm"
+                          size="md"
                           href={project.links.repository}
                           external
-                          className="w-full rounded-xl justify-between cursor-pointer"
+                          className="w-full min-h-11 rounded-xl justify-between cursor-pointer"
                         >
                           <span>Repository</span>
-                          <GithubIcon className="w-3.5 h-3.5" />
+                          <GithubIcon className="w-4 h-4" />
                         </Button>
                       )}
                     </div>
@@ -503,16 +581,18 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
         {/* Project Navigation Footer (Previous / Next) */}
         <nav
+          data-motion="scroll-stagger"
           aria-label="Previous and Next Project Navigation"
           className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-12 border-t border-border"
         >
           {prevProject ? (
             <Link
+              data-motion-item
               href={`/projects/${prevProject.slug}`}
-              className="p-5 sm:p-6 rounded-3xl bg-surface border border-border hover:border-accent/50 transition-all flex flex-col items-start gap-2 group shadow-2xs"
+              className="p-5 sm:p-6 rounded-2xl bg-surface border border-border hover:border-accent/50 transition-all flex flex-col items-start gap-2 group shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-mono text-muted group-hover:text-accent transition-colors">
-                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" />
+                <ArrowLeft className="w-3.5 h-3.5 group-hover:-translate-x-1 transition-transform" aria-hidden="true" />
                 <span>Previous Project</span>
               </span>
               <p className="text-base sm:text-lg font-bold text-foreground">
@@ -520,26 +600,33 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
               </p>
             </Link>
           ) : (
-            <div className="p-5 sm:p-6 rounded-3xl bg-surface/40 border border-border/40 text-muted/60 text-xs font-mono flex items-center">
+            <div
+              data-motion-item
+              className="p-5 sm:p-6 rounded-2xl bg-surface/40 border border-border/40 text-muted text-xs font-mono flex items-center"
+            >
               First project in catalog
             </div>
           )}
 
           {nextProject ? (
             <Link
+              data-motion-item
               href={`/projects/${nextProject.slug}`}
-              className="p-5 sm:p-6 rounded-3xl bg-surface border border-border hover:border-accent/50 transition-all flex flex-col items-end gap-2 text-right group shadow-2xs"
+              className="p-5 sm:p-6 rounded-2xl bg-surface border border-border hover:border-accent/50 transition-all flex flex-col items-end gap-2 text-right group shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <span className="inline-flex items-center gap-1.5 text-xs font-mono text-muted group-hover:text-accent transition-colors">
                 <span>Next Project</span>
-                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" />
+                <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform" aria-hidden="true" />
               </span>
               <p className="text-base sm:text-lg font-bold text-foreground">
                 {nextProject.title}
               </p>
             </Link>
           ) : (
-            <div className="p-5 sm:p-6 rounded-3xl bg-surface/40 border border-border/40 text-muted/60 text-xs font-mono flex items-center justify-end">
+            <div
+              data-motion-item
+              className="p-5 sm:p-6 rounded-2xl bg-surface/40 border border-border/40 text-muted text-xs font-mono flex items-center justify-end"
+            >
               End of project catalog
             </div>
           )}
@@ -547,8 +634,16 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       </div>
 
       <div className="relative z-10">
-        <ContactCta contact={site.contact} identity={site.identity} />
+        <ContactCta
+          contact={site.contact}
+          identity={site.identity}
+          badgeNumber={null}
+          badgeLabel="Next Step"
+          secondaryButtonText="Browse All Projects"
+          secondaryButtonHref="/projects"
+        />
       </div>
-    </div>
+      </PageMotionScope>
+    </>
   );
 }

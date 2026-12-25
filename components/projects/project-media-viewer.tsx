@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, useRef } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { ChevronLeft, ChevronRight, Maximize2, X, ZoomIn } from 'lucide-react';
 import { cn } from '@/lib/utils';
@@ -170,7 +170,12 @@ export function ProjectMediaViewer({
             className
           )}
         >
-          <div className="relative aspect-16/10 w-full bg-surface-raised cursor-zoom-in" onClick={() => setIsLightboxOpen(true)}>
+          <button
+            type="button"
+            onClick={() => setIsLightboxOpen(true)}
+            aria-label={`Enlarge ${title} preview`}
+            className="relative block aspect-16/10 w-full bg-surface-raised cursor-zoom-in focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-accent"
+          >
             <Image
               src={allImages[0]}
               alt={`${title} - Cover`}
@@ -179,25 +184,31 @@ export function ProjectMediaViewer({
               sizes="(max-width: 1024px) 100vw, 1200px"
               priority
             />
-            <div className="absolute top-3 right-3 opacity-0 group-hover:opacity-100 transition-opacity p-2 rounded-xl bg-background/80 backdrop-blur-sm border border-border text-foreground hover:text-accent shadow-xs">
+            <span
+              className="absolute top-3 right-3 min-w-10 min-h-10 flex items-center justify-center rounded-xl bg-surface/90 border border-border text-foreground opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 transition-opacity shadow-xs"
+              aria-hidden="true"
+            >
               <ZoomIn className="w-4 h-4" />
-            </div>
-          </div>
+            </span>
+          </button>
         </div>
 
         {/* Lightbox Modal */}
         {isLightboxOpen && (
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`${title} fullscreen preview`}
             className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
             onClick={() => setIsLightboxOpen(false)}
           >
             <button
               type="button"
               onClick={() => setIsLightboxOpen(false)}
-              className="absolute top-5 right-5 p-2 rounded-full bg-surface/80 hover:bg-surface border border-border text-foreground cursor-pointer z-50"
-              aria-label="Tutup pratinjau"
+              className="absolute top-5 right-5 min-w-11 min-h-11 flex items-center justify-center rounded-full bg-surface/85 hover:bg-surface border border-border text-foreground cursor-pointer z-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              aria-label="Close preview"
             >
-              <X className="w-6 h-6" />
+              <X className="w-5 h-5" />
             </button>
             <div className="relative max-w-6xl max-h-[85vh] w-full h-full flex items-center justify-center" onClick={(e) => e.stopPropagation()}>
               <img
@@ -247,7 +258,7 @@ export function ProjectMediaViewer({
               handlePrev();
             }}
             aria-label="Previous preview slide"
-            className="absolute left-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface/90 hover:bg-surface border border-border text-foreground flex items-center justify-center backdrop-blur-sm transition-all shadow-md cursor-pointer hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent z-10"
+            className="absolute left-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-surface/90 hover:bg-surface border border-border text-foreground flex items-center justify-center backdrop-blur-sm transition-all shadow-md cursor-pointer hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent z-10"
           >
             <ChevronLeft className="w-5 h-5" />
           </button>
@@ -260,7 +271,7 @@ export function ProjectMediaViewer({
               handleNext();
             }}
             aria-label="Next preview slide"
-            className="absolute right-3 top-1/2 -translate-y-1/2 w-10 h-10 rounded-full bg-surface/90 hover:bg-surface border border-border text-foreground flex items-center justify-center backdrop-blur-sm transition-all shadow-md cursor-pointer hover:border-accent focus:outline-none focus:ring-2 focus:ring-accent z-10"
+            className="absolute right-3 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-surface/90 hover:bg-surface border border-border text-foreground flex items-center justify-center backdrop-blur-sm transition-all shadow-md cursor-pointer hover:border-accent focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent z-10"
           >
             <ChevronRight className="w-5 h-5" />
           </button>
@@ -272,15 +283,15 @@ export function ProjectMediaViewer({
               e.stopPropagation();
               setIsLightboxOpen(true);
             }}
-            aria-label="Perbesar gambar"
-            className="absolute top-3 right-3 p-2 rounded-xl bg-surface/85 hover:bg-surface border border-border text-foreground hover:text-accent backdrop-blur-sm transition-all shadow-xs cursor-pointer z-10 opacity-0 group-hover:opacity-100"
+            aria-label="Enlarge image"
+            className="absolute top-3 right-3 min-w-11 min-h-11 flex items-center justify-center rounded-xl bg-surface/90 hover:bg-surface border border-border text-foreground hover:text-accent backdrop-blur-sm transition-all shadow-xs cursor-pointer z-10 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
           >
             <Maximize2 className="w-4 h-4" />
           </button>
 
           {/* Slide Context Label */}
           <div className="absolute bottom-3 left-3 px-3 py-1 rounded-md bg-surface/90 border border-border backdrop-blur-sm font-mono text-xs text-foreground flex items-center gap-2 shadow-xs pointer-events-none">
-            <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
+            <span className="w-1.5 h-1.5 rounded-full bg-accent" aria-hidden="true" />
             <span className="font-medium text-foreground">{getImageLabel(allImages[currentIndex])}</span>
           </div>
 
@@ -321,9 +332,9 @@ export function ProjectMediaViewer({
             ))}
           </div>
 
-          <div className="flex items-center gap-2 text-[11px] font-mono text-muted hidden sm:flex shrink-0">
+          <div className="items-center gap-2 text-[11px] font-mono text-muted hidden sm:flex shrink-0">
             <span className="px-2 py-0.5 rounded bg-surface border border-border text-[10px]">
-              Geser (Swipe / Drag) atau Panah Keyboard
+              Swipe, drag, or use arrow keys
             </span>
           </div>
         </div>
@@ -332,6 +343,9 @@ export function ProjectMediaViewer({
       {/* Fullscreen Lightbox Modal */}
       {isLightboxOpen && (
         <div
+          role="dialog"
+          aria-modal="true"
+          aria-label={`${title} fullscreen preview`}
           className="fixed inset-0 z-50 bg-black/95 backdrop-blur-md flex flex-col items-center justify-center p-4 sm:p-8"
           onClick={() => setIsLightboxOpen(false)}
         >
@@ -339,8 +353,8 @@ export function ProjectMediaViewer({
           <div className="absolute top-4 left-4 right-4 flex items-center justify-between z-50 text-white font-mono text-xs">
             <div className="flex items-center gap-2">
               <span className="font-bold text-accent">{title}</span>
-              <span className="text-muted/60">—</span>
-              <span className="text-muted">{getImageLabel(allImages[currentIndex])}</span>
+              <span className="text-white/50">/</span>
+              <span className="text-white/80">{getImageLabel(allImages[currentIndex])}</span>
             </div>
             <div className="flex items-center gap-3">
               <span>
@@ -349,8 +363,8 @@ export function ProjectMediaViewer({
               <button
                 type="button"
                 onClick={() => setIsLightboxOpen(false)}
-                className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
-                aria-label="Tutup pratinjau"
+                className="min-w-11 min-h-11 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                aria-label="Close preview"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -372,7 +386,8 @@ export function ProjectMediaViewer({
             <button
               type="button"
               onClick={handlePrev}
-              className="absolute left-2 sm:-left-12 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
+              aria-label="Previous image"
+              className="absolute left-2 sm:-left-12 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <ChevronLeft className="w-6 h-6" />
             </button>
@@ -381,7 +396,8 @@ export function ProjectMediaViewer({
             <button
               type="button"
               onClick={handleNext}
-              className="absolute right-2 sm:-right-12 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer"
+              aria-label="Next image"
+              className="absolute right-2 sm:-right-12 top-1/2 -translate-y-1/2 w-11 h-11 rounded-full bg-white/10 hover:bg-white/25 text-white flex items-center justify-center backdrop-blur-sm transition-all cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <ChevronRight className="w-6 h-6" />
             </button>
