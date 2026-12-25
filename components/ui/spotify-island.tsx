@@ -3,7 +3,7 @@
 
 import React, { useEffect, useState, useRef } from 'react';
 import Image from 'next/image';
-import { SpotifyTrack } from '@/lib/types';
+import { useNowPlaying } from '@/hooks/use-now-playing';
 import { cn } from '@/lib/utils';
 
 interface SpotifyIslandProps {
@@ -11,42 +11,13 @@ interface SpotifyIslandProps {
   className?: string;
 }
 
-interface NowPlayingResponse {
-  isPlaying: boolean;
-  track: SpotifyTrack;
-}
-
 export function SpotifyIsland({ isNavbarCollapsed, className }: SpotifyIslandProps) {
-  const [track, setTrack] = useState<SpotifyTrack | null>(null);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
+  const { track, isPlaying, mounted } = useNowPlaying();
   const [isHovered, setIsHovered] = useState<boolean>(false);
-  const [mounted, setMounted] = useState<boolean>(false);
   const [shouldRender, setShouldRender] = useState<boolean>(false);
   const [isVisible, setIsVisible] = useState<boolean>(false);
   const rafRef = useRef<number | null>(null);
   const hoverTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  useEffect(() => {
-    setMounted(true);
-
-    const fetchNowPlaying = async () => {
-      try {
-        const res = await fetch('/api/now-playing', { cache: 'no-store' });
-        if (!res.ok) return;
-        const data: NowPlayingResponse = await res.json();
-        if (data && data.track) {
-          setTrack(data.track);
-          setIsPlaying(Boolean(data.isPlaying));
-        }
-      } catch (err) {
-        // Silently fail on network glitch
-      }
-    };
-
-    fetchNowPlaying();
-    const interval = setInterval(fetchNowPlaying, 12000);
-    return () => clearInterval(interval);
-  }, []);
 
   // Clean up timers on unmount
   useEffect(() => {
@@ -114,7 +85,9 @@ export function SpotifyIsland({ isNavbarCollapsed, className }: SpotifyIslandPro
       className={cn(
         'hidden sm:inline-flex items-center min-w-0 transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)]',
         isVisible
-          ? (isExpanded ? 'w-[168px] sm:w-[172px] ml-0 opacity-100 scale-100' : 'w-[66px] ml-0 opacity-100 scale-100')
+          ? isExpanded
+            ? 'w-[168px] sm:w-[172px] ml-0 opacity-100 scale-100'
+            : 'w-[66px] ml-0 opacity-100 scale-100'
           : 'w-0 -ml-2.5 opacity-0 scale-75 pointer-events-none overflow-hidden',
         className
       )}
@@ -132,9 +105,12 @@ export function SpotifyIsland({ isNavbarCollapsed, className }: SpotifyIslandPro
           'bg-zinc-950/95 dark:bg-black/95 text-white',
           'border border-white/15 hover:border-[#1DB954]/50',
           'shadow-[0_4px_20px_rgba(0,0,0,0.35)] hover:shadow-[0_0_20px_rgba(29,185,84,0.25)]',
+          'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] focus-visible:ring-offset-2 focus-visible:ring-offset-background',
           'backdrop-blur-xl px-2.5 transition-all duration-500 ease-[cubic-bezier(0.25,1,0.5,1)] overflow-hidden shrink-0',
           isExpanded ? 'w-[168px] sm:w-[172px]' : 'w-[66px]',
-          isVisible ? 'opacity-100 scale-100 pointer-events-auto' : 'opacity-0 scale-75 pointer-events-none'
+          isVisible
+            ? 'opacity-100 scale-100 pointer-events-auto'
+            : 'opacity-0 scale-75 pointer-events-none'
         )}
       >
         {/* Spinning Vinyl Album Artwork */}
@@ -146,7 +122,7 @@ export function SpotifyIsland({ isNavbarCollapsed, className }: SpotifyIslandPro
               fill
               sizes="26px"
               unoptimized
-              className="object-cover animate-[spin_8s_linear_infinite]"
+              className="object-cover animate-[spin_8s_linear_infinite] motion-reduce:animate-none"
             />
           ) : (
             <div className="w-full h-full bg-zinc-800 flex items-center justify-center">
@@ -179,9 +155,9 @@ export function SpotifyIsland({ isNavbarCollapsed, className }: SpotifyIslandPro
           className="flex items-end gap-0.5 h-3.5 shrink-0 ml-auto"
           aria-hidden="true"
         >
-          <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.8s_ease-in-out_infinite] h-2.5" />
-          <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_1.2s_ease-in-out_infinite_0.25s] h-3.5" />
-          <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.9s_ease-in-out_infinite_0.45s] h-1.5" />
+          <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.8s_ease-in-out_infinite] motion-reduce:animate-none h-2.5" />
+          <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_1.2s_ease-in-out_infinite_0.25s] motion-reduce:animate-none h-3.5" />
+          <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.9s_ease-in-out_infinite_0.45s] motion-reduce:animate-none h-1.5" />
         </div>
       </a>
     </div>

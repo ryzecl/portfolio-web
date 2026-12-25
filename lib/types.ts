@@ -97,12 +97,20 @@ export interface SpotifyTrack {
   album?: string;
   albumArtUrl: string;
   trackUrl: string;
+  progressMs?: number;
+  durationMs?: number;
+}
+
+export type NowPlayingSource = 'spotify' | 'listenbrainz' | 'fallback';
+
+export interface NowPlayingPayload {
+  isPlaying: boolean;
+  track: SpotifyTrack;
+  source: NowPlayingSource;
 }
 
 export interface SpotifyData {
   listenbrainzUsername?: string;
-  lastfmUsername?: string;
-  discordUserId?: string;
   tagline: string;
   lore: string;
   defaultTrack: SpotifyTrack;

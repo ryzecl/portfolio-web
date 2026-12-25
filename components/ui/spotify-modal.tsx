@@ -5,14 +5,8 @@ import Image from 'next/image';
 import {
   Headphones,
   ExternalLink,
-  Play,
-  Pause,
-  SkipBack,
-  SkipForward,
-  Shuffle,
-  Repeat,
-  Heart,
   Laptop,
+  RotateCw,
 } from 'lucide-react';
 import {
   Dialog,
@@ -21,6 +15,7 @@ import {
   DialogTitle,
 } from '@/components/ui/dialog';
 import SlingButton from '@/components/ui/sling-button';
+import { useNowPlaying } from '@/hooks/use-now-playing';
 import { SpotifyData, SpotifyTrack } from '@/lib/types';
 import { cn } from '@/lib/utils';
 
@@ -28,13 +23,6 @@ interface SpotifyModalProps {
   spotifyData?: SpotifyData;
   className?: string;
 }
-
-interface NowPlayingResponse {
-  isPlaying: boolean;
-  track: SpotifyTrack;
-}
-
-const STORAGE_KEY = 'fnh_spotify_last_played';
 
 function SpotifyIcon({ className }: { className?: string }) {
   return (
@@ -53,9 +41,9 @@ function SpotifyIcon({ className }: { className?: string }) {
 function Equalizer() {
   return (
     <div className="flex items-end gap-0.5 h-3.5 w-3.5" aria-hidden="true">
-      <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.8s_ease-in-out_infinite] h-2.5" />
-      <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_1.2s_ease-in-out_infinite_0.2s] h-3.5" />
-      <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.9s_ease-in-out_infinite_0.4s] h-1.5" />
+      <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.8s_ease-in-out_infinite] motion-reduce:animate-none h-2.5" />
+      <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_1.2s_ease-in-out_infinite_0.2s] motion-reduce:animate-none h-3.5" />
+      <span className="w-0.5 bg-[#1DB954] rounded-full animate-[music-bar_0.9s_ease-in-out_infinite_0.4s] motion-reduce:animate-none h-1.5" />
     </div>
   );
 }
@@ -78,83 +66,73 @@ export function SpotifyModal({ spotifyData, className }: SpotifyModalProps) {
     trackUrl: 'https://open.spotify.com/track/1JSTJqkT5qHq8MDJnJbRE1',
   };
 
-  const [track, setTrack] = useState<SpotifyTrack>(fallbackTrack);
-  const [isPlaying, setIsPlaying] = useState<boolean>(false);
-  const [isLiked, setIsLiked] = useState<boolean>(true);
-  const [isShuffle, setIsShuffle] = useState<boolean>(false);
-  const [isRepeat, setIsRepeat] = useState<boolean>(false);
-  const [mounted, setMounted] = useState<boolean>(false);
-  const [playbackSeconds, setPlaybackSeconds] = useState<number>(45);
+  const {
+    track: resolvedTrack,
+    isPlaying,
+    source,
+    isLoading,
+    hasError,
+    mounted,
+    retry,
+  } = useNowPlaying(fallbackTrack);
 
-  // Load cached track initially, then sync with server
+  const track = resolvedTrack ?? fallbackTrack;
+  const hasRealDuration =
+    typeof track.durationMs === 'number' && track.durationMs > 0;
+  const totalDurationMs = hasRealDuration ? (track.durationMs as number) : 0;
+
+  const [playbackMs, setPlaybackMs] = useState<number>(track.progressMs ?? 0);
+
+  // Sync playback position whenever the active track or server progress updates
   useEffect(() => {
-    setMounted(true);
-    try {
-      const cached = localStorage.getItem(STORAGE_KEY);
-      if (cached) {
-        const parsed = JSON.parse(cached) as SpotifyTrack;
-        if (parsed?.song) {
-          setTrack(parsed);
-        }
-      }
-    } catch {
-      // Ignore
-    }
+    setPlaybackMs(typeof track.progressMs === 'number' ? track.progressMs : 0);
+  }, [track.song, track.artist, track.progressMs]);
 
-    const fetchNowPlaying = async () => {
-      try {
-        const res = await fetch('/api/now-playing', { cache: 'no-store' });
-        if (!res.ok) return;
-
-        const data: NowPlayingResponse = await res.json();
-        if (data && data.track) {
-          setTrack(data.track);
-          setIsPlaying(Boolean(data.isPlaying));
-
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(data.track));
-          } catch {
-            // Ignore
-          }
-        }
-      } catch (err) {
-        console.error('Failed to fetch now-playing track:', err);
-      }
-    };
-
-    fetchNowPlaying();
-    const interval = setInterval(fetchNowPlaying, 12000);
-    return () => clearInterval(interval);
-  }, []);
-
-  // Tick playback timer when playing
+  // Tick playback timer only while playing a track with known real duration
   useEffect(() => {
-    if (!isPlaying) return;
+    if (!isPlaying || !hasRealDuration) return;
     const ticker = setInterval(() => {
-      setPlaybackSeconds((prev) => (prev >= 210 ? 10 : prev + 1));
+      setPlaybackMs((prev) => Math.min(totalDurationMs, prev + 1000));
     }, 1000);
     return () => clearInterval(ticker);
-  }, [isPlaying]);
+  }, [isPlaying, hasRealDuration, totalDurationMs]);
 
-  // Compute live progress percentage & elapsed time
   const { elapsedMs, durationMs, progressPercent } = useMemo(() => {
-    const totalDuration = 210; // 3m 30s standard duration
-    if (isPlaying) {
-      const elapsed = playbackSeconds;
-      const pct = Math.min(100, Math.max(0, (elapsed / totalDuration) * 100));
-      return {
-        elapsedMs: elapsed * 1000,
-        durationMs: totalDuration * 1000,
-        progressPercent: pct,
-      };
+    if (!hasRealDuration) {
+      return { elapsedMs: 0, durationMs: 0, progressPercent: 0 };
     }
-    // Finished / recently played track
+    const elapsed = isPlaying
+      ? Math.min(totalDurationMs, Math.max(0, playbackMs))
+      : typeof track.progressMs === 'number'
+        ? Math.min(totalDurationMs, Math.max(0, track.progressMs))
+        : totalDurationMs;
+    const pct = Math.min(100, Math.max(0, (elapsed / totalDurationMs) * 100));
     return {
-      elapsedMs: totalDuration * 1000,
-      durationMs: totalDuration * 1000,
-      progressPercent: 100,
+      elapsedMs: elapsed,
+      durationMs: totalDurationMs,
+      progressPercent: pct,
     };
-  }, [isPlaying, playbackSeconds]);
+  }, [hasRealDuration, isPlaying, playbackMs, totalDurationMs, track.progressMs]);
+
+  const statusBadgeText =
+    mounted && isPlaying
+      ? 'NOW PLAYING'
+      : isLoading
+        ? 'SYNCING'
+        : source === 'fallback'
+          ? 'FEATURED TRACK'
+          : 'RECENTLY PLAYED';
+
+  const deviceStatusText =
+    isPlaying && source === 'listenbrainz'
+      ? 'Listening via ListenBrainz'
+      : isPlaying
+        ? 'Listening on Spotify'
+        : source === 'spotify'
+          ? 'Last played on Spotify'
+          : source === 'listenbrainz'
+            ? 'Last played via ListenBrainz'
+            : 'Featured default track';
 
   const loreText =
     spotifyData?.lore ||
@@ -177,13 +155,12 @@ export function SpotifyModal({ spotifyData, className }: SpotifyModalProps) {
           </span>
           {mounted && isPlaying && (
             <span className="flex items-center gap-1 ml-0.5 shrink-0">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#1DB954] animate-pulse" />
+              <span className="w-1.5 h-1.5 rounded-full bg-[#1DB954]" aria-hidden="true" />
               <Equalizer />
             </span>
           )}
         </div>
 
-        {/* SlingButton trigger */}
         <div className="shrink-0 flex items-center justify-center">
           <SlingButton
             size={30}
@@ -202,7 +179,7 @@ export function SpotifyModal({ spotifyData, className }: SpotifyModalProps) {
         </div>
       </div>
 
-      {/* Spotify Player Modal — macOS Style Launch, Zero Scroller Kanan-Kiri, No AI Slop */}
+      {/* Spotify Player Modal */}
       <Dialog open={isOpen} onOpenChange={setIsOpen}>
         <DialogContent className="w-[calc(100%-2rem)] max-w-[370px] p-0 border border-zinc-800 bg-[#121212] text-white rounded-3xl shadow-2xl overflow-hidden focus:outline-none">
           <div className="w-full max-h-[88dvh] overflow-y-auto overflow-x-hidden [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden p-5 sm:p-6 space-y-4">
@@ -212,7 +189,7 @@ export function SpotifyModal({ spotifyData, className }: SpotifyModalProps) {
                 <div className="flex items-center gap-2">
                   <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-mono font-semibold tracking-wider bg-zinc-900 border border-zinc-800 text-[#1DB954]">
                     <SpotifyIcon className="w-3.5 h-3.5 shrink-0" />
-                    <span>{mounted && isPlaying ? 'NOW PLAYING' : 'RECENTLY PLAYED'}</span>
+                    <span>{statusBadgeText}</span>
                   </span>
                   {mounted && isPlaying && (
                     <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[#1DB954] font-medium">
@@ -228,6 +205,24 @@ export function SpotifyModal({ spotifyData, className }: SpotifyModalProps) {
               </DialogTitle>
             </DialogHeader>
 
+            {/* Non-blocking error notice with manual retry */}
+            {hasError && (
+              <div
+                role="status"
+                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-zinc-900 border border-zinc-800 text-xs text-zinc-300"
+              >
+                <span>Couldn&apos;t refresh live status.</span>
+                <button
+                  type="button"
+                  onClick={retry}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-zinc-700 text-white font-medium text-[11px] transition-colors shrink-0 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954]"
+                >
+                  <RotateCw className="w-3 h-3 shrink-0" aria-hidden="true" />
+                  <span>Retry</span>
+                </button>
+              </div>
+            )}
+
             {/* Album Cover Canvas */}
             <div className="relative mx-auto w-48 h-48 sm:w-56 sm:h-56 rounded-2xl overflow-hidden shadow-xl border border-white/10 group/cover">
               {track.albumArtUrl ? (
@@ -241,122 +236,54 @@ export function SpotifyModal({ spotifyData, className }: SpotifyModalProps) {
                   priority
                 />
               ) : (
-                <div className="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-600">
+                <div className="w-full h-full flex items-center justify-center bg-zinc-900 text-zinc-400">
                   <SpotifyIcon className="w-12 h-12" />
                 </div>
               )}
             </div>
 
-            {/* Track Info & Like Action */}
-            <div className="flex items-center justify-between gap-3 pt-1">
-              <div className="min-w-0 flex-1">
-                <a
-                  href={track.trackUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="block text-lg sm:text-xl font-bold tracking-tight text-white hover:underline truncate"
-                >
-                  {track.song}
-                </a>
-                <p className="text-xs sm:text-sm text-zinc-400 truncate mt-0.5">
-                  <span>{track.artist}</span>
-                  {track.album && (
-                    <span className="text-zinc-500"> • {track.album}</span>
-                  )}
-                </p>
-              </div>
-
-              {/* Like Toggle */}
-              <button
-                type="button"
-                onClick={() => setIsLiked(!isLiked)}
-                className="w-10 h-10 flex items-center justify-center rounded-full text-zinc-400 hover:text-white transition-colors shrink-0 touch-manipulation active:scale-90"
-                aria-label={isLiked ? 'Unlike track' : 'Like track'}
-              >
-                <Heart
-                  className={cn(
-                    'w-5 h-5 transition-transform duration-200',
-                    isLiked
-                      ? 'fill-[#1DB954] text-[#1DB954]'
-                      : 'hover:text-white'
-                  )}
-                />
-              </button>
-            </div>
-
-            {/* Spotify Scrubber / Seek Bar */}
-            <div className="space-y-1 pt-1">
-              <div className="py-1 cursor-pointer touch-manipulation group/bar">
-                <div className="relative h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
-                  <div
-                    className="h-full bg-white group-hover/bar:bg-[#1DB954] rounded-full transition-all duration-300"
-                    style={{ width: `${progressPercent}%` }}
-                  />
-                </div>
-              </div>
-              <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-mono text-zinc-500">
-                <span>{formatTime(elapsedMs)}</span>
-                <span>{formatTime(durationMs)}</span>
-              </div>
-            </div>
-
-            {/* Playback Controls */}
-            <div className="flex items-center justify-between pt-1 px-1">
-              <button
-                type="button"
-                onClick={() => setIsShuffle(!isShuffle)}
-                className={cn(
-                  'w-9 h-9 flex items-center justify-center rounded-full transition-all touch-manipulation active:scale-90',
-                  isShuffle ? 'text-[#1DB954]' : 'text-zinc-400 hover:text-white'
-                )}
-                aria-label="Shuffle"
-              >
-                <Shuffle className="w-4 h-4" />
-              </button>
-
-              <button
-                type="button"
-                className="w-9 h-9 flex items-center justify-center rounded-full text-zinc-300 hover:text-white transition-all touch-manipulation active:scale-90"
-                aria-label="Previous Track"
-              >
-                <SkipBack className="w-4 h-4 fill-current" />
-              </button>
-
-              {/* Play / Pause */}
+            {/* Track Info */}
+            <div className="pt-1 min-w-0">
               <a
                 href={track.trackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="w-11 h-11 rounded-full bg-white hover:bg-zinc-200 text-black flex items-center justify-center transition-transform hover:scale-105 active:scale-90 shadow-lg touch-manipulation"
-                aria-label="Play on Spotify"
+                className="block text-lg sm:text-xl font-bold tracking-tight text-white hover:underline truncate rounded-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#1DB954] focus-visible:ring-offset-2 focus-visible:ring-offset-[#121212]"
               >
-                {isPlaying ? (
-                  <Pause className="w-5 h-5 fill-current" />
-                ) : (
-                  <Play className="w-5 h-5 fill-current ml-0.5" />
-                )}
+                {track.song}
               </a>
-
-              <button
-                type="button"
-                className="w-9 h-9 flex items-center justify-center rounded-full text-zinc-300 hover:text-white transition-all touch-manipulation active:scale-90"
-                aria-label="Next Track"
-              >
-                <SkipForward className="w-4 h-4 fill-current" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setIsRepeat(!isRepeat)}
-                className={cn(
-                  'w-9 h-9 flex items-center justify-center rounded-full transition-all touch-manipulation active:scale-90',
-                  isRepeat ? 'text-[#1DB954]' : 'text-zinc-400 hover:text-white'
+              <p className="text-xs sm:text-sm text-zinc-400 truncate mt-0.5">
+                <span>{track.artist}</span>
+                {track.album && (
+                  <span className="text-zinc-400"> • {track.album}</span>
                 )}
-                aria-label="Repeat"
-              >
-                <Repeat className="w-4 h-4" />
-              </button>
+              </p>
             </div>
+
+            {/* Real Playback Progress Bar (only shown when real duration metadata is present) */}
+            {hasRealDuration && (
+              <div className="space-y-1 pt-1">
+                <div
+                  className="py-1"
+                  role="progressbar"
+                  aria-label="Track playback progress"
+                  aria-valuemin={0}
+                  aria-valuemax={durationMs}
+                  aria-valuenow={elapsedMs}
+                >
+                  <div className="relative h-1 w-full bg-zinc-800 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-[#1DB954] rounded-full transition-all duration-300 motion-reduce:transition-none"
+                      style={{ width: `${progressPercent}%` }}
+                    />
+                  </div>
+                </div>
+                <div className="flex justify-between items-center text-[10px] sm:text-[11px] font-mono text-zinc-400">
+                  <span>{formatTime(elapsedMs)}</span>
+                  <span>{formatTime(durationMs)}</span>
+                </div>
+              </div>
+            )}
 
             {/* Lore Note */}
             {loreText && (
@@ -373,21 +300,19 @@ export function SpotifyModal({ spotifyData, className }: SpotifyModalProps) {
             {/* Bottom Section: Device Status & Open in Spotify CTA */}
             <div className="pt-3 border-t border-zinc-800/80 flex items-center justify-between gap-3">
               <div className="flex items-center gap-1.5 text-[11px] font-mono text-zinc-400 min-w-0">
-                <Laptop className="w-3.5 h-3.5 text-[#1DB954] shrink-0" />
-                <span className="truncate">
-                  {isPlaying ? 'Listening on Spotify' : 'Last played on Spotify'}
-                </span>
+                <Laptop className="w-3.5 h-3.5 text-[#1DB954] shrink-0" aria-hidden="true" />
+                <span className="truncate">{deviceStatusText}</span>
               </div>
 
               <a
                 href={track.trackUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center justify-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-semibold text-xs transition-colors shrink-0 touch-manipulation active:scale-95"
+                className="inline-flex items-center justify-center gap-1.5 min-h-[38px] px-4 py-2 rounded-full bg-[#1DB954] hover:bg-[#1ed760] text-black font-semibold text-xs transition-colors shrink-0 touch-manipulation active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-[#121212]"
               >
                 <SpotifyIcon className="w-3.5 h-3.5 text-black shrink-0" />
                 <span>Open Spotify</span>
-                <ExternalLink className="w-3 h-3 shrink-0" />
+                <ExternalLink className="w-3 h-3 shrink-0" aria-hidden="true" />
               </a>
             </div>
           </div>

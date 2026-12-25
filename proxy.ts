@@ -15,6 +15,6 @@ export const config = {
      * - favicon.ico, sitemap.xml, robots.txt
      * - File statis dengan ekstensi gambar (svg, png, jpg, webp, dll.)
      */
-    '/((?!_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
+    '/((?!api/|_next/static|_next/image|favicon.ico|sitemap.xml|robots.txt|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)',
   ],
 };

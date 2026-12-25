@@ -19,7 +19,7 @@ Contains personal identity, hero section copy, navigation, academic education, c
 - `education`: Array of academic credentials (`institution`, `program`, `startDate`, `endDate`, `gpa`, `achievements`, `note`).
 - `contact`: Official links for `email`, `github`, `linkedin`, and `cv`.
 - `velocityScroll`: Array of uppercase strings displayed in the hero velocity ticker marquee.
-- `spotify`: Headphone Check and live Spotify configuration via ListenBrainz (`listenbrainzUsername`, `tagline`, `lore`, `defaultTrack`, `playlistUrl`).
+- `spotify`: Headphone Check and live Spotify configuration. Primary source uses Spotify Web API via `SPOTIFY_CLIENT_ID`, `SPOTIFY_CLIENT_SECRET`, and `SPOTIFY_REFRESH_TOKEN` environment variables; falls back to ListenBrainz (`listenbrainzUsername`) and finally `defaultTrack`. Also stores `tagline`, `lore`, `defaultTrack`, and `playlistUrl`.
 
 ---
 
