@@ -356,6 +356,18 @@ body {
   z-index: 9999;
 }
 
+::view-transition-group(theme-toggle-icon) {
+  z-index: 10000;
+  animation: none;
+}
+
+::view-transition-old(theme-toggle-icon),
+::view-transition-new(theme-toggle-icon) {
+  animation: none;
+  mix-blend-mode: normal;
+  transform-origin: center;
+}
+
 /* Hide Next.js dev badge */
 nextjs-portal {
   display: none !important;
