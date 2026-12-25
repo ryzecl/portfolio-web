@@ -11,8 +11,8 @@ import { IndonesiaFlag } from '@/components/ui/indonesia-flag';
 import { TechText } from '@/components/ui/tech-text';
 import { ShinyText } from '@/components/ui/shiny-text';
 
-const MicroSlats = dynamic(
-  () => import('@/components/ui/micro-slats').then((mod) => mod.MicroSlats),
+const ParticleRays = dynamic(
+  () => import('@/components/ui/particle-rays').then((mod) => mod.ParticleRays),
   { ssr: false }
 );
 
@@ -52,6 +52,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
   const [isMobile, setIsMobile] = useState(false);
   const [canvasReady, setCanvasReady] = useState(false);
   const [isHeroVisible, setIsHeroVisible] = useState(true);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
 
   const containerRef = useRef<HTMLDivElement>(null);
 
@@ -63,6 +64,13 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
     };
     checkMobile();
     window.addEventListener('resize', checkMobile);
+
+    const motionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
+    setPrefersReducedMotion(motionQuery.matches);
+    const handleMotionChange = (e: MediaQueryListEvent) => {
+      setPrefersReducedMotion(e.matches);
+    };
+    motionQuery.addEventListener('change', handleMotionChange);
 
     // Allow TechText canvas to measure layout and warm up before crossfading
     const readyTimer = setTimeout(() => {
@@ -84,6 +92,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
 
     return () => {
       window.removeEventListener('resize', checkMobile);
+      motionQuery.removeEventListener('change', handleMotionChange);
       clearTimeout(readyTimer);
       observer?.disconnect();
     };
@@ -126,28 +135,36 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
       ref={containerRef}
       className="relative z-10 min-h-dvh w-full flex flex-col justify-center pt-20 pb-10 sm:pt-24 sm:pb-12 bg-background text-foreground overflow-hidden"
     >
-      {/* MicroSlats Ambient Background: Desktop only, paused/unmounted when scrolled out of view */}
+      {/* ParticleRays Ambient Background: Desktop only, paused/unmounted when scrolled out of view */}
       {isMounted && !isMobile && isHeroVisible && (
-        <div className="absolute inset-0 z-0 pointer-events-none opacity-25 dark:opacity-35 transition-opacity duration-1000 hidden sm:block">
-          <MicroSlats
-            preset="swell"
-            color="#2563eb"
-            glintColor="#ffffff"
-            backgroundColor="transparent"
-            slatWidth={14}
-            slatHeight={6}
-            gap={3}
-            speed={0.8}
-            scale={1.2}
-            interactive={true}
-            className="w-full h-full pointer-events-auto"
+        <div className="absolute inset-0 z-0 pointer-events-none transition-opacity duration-1000 hidden sm:block">
+          <ParticleRays
+            color={isDark ? '#e4e4e7' : '#18181b'}
+            particleColor={isDark ? '#ffffff' : '#09090b'}
+            intensity={1}
+            spread={1.15}
+            length={1.18}
+            originX={0.5}
+            angle={0}
+            rayCount={12}
+            particleCount={11000}
+            particleSize={1.05}
+            speed={prefersReducedMotion ? 0 : 0.65}
+            sparkle={0.85}
+            hoverRadius={0.2}
+            rippleStrength={0.35}
+            rippleSpeed={0.9}
+            intro={!prefersReducedMotion}
+            introDuration={1.3}
+            lightMode={!isDark}
+            className="w-full h-full"
           />
         </div>
       )}
 
       {/* Mobile Ambient Glow (CSS only, zero CPU impact) */}
       <div
-        className="sm:hidden absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_80%_50%_at_50%_20%,rgba(37,99,235,0.08),transparent_70%)]"
+        className="sm:hidden absolute inset-0 z-0 pointer-events-none bg-[radial-gradient(ellipse_75%_60%_at_50%_0%,rgba(9,9,11,0.12),transparent_72%)] dark:bg-[radial-gradient(ellipse_75%_60%_at_50%_0%,rgba(255,255,255,0.16),transparent_72%)]"
         aria-hidden="true"
       />
 

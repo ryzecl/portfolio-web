@@ -781,7 +781,8 @@ const MagicBento = ({
   const engineRef = useRef<{ sync: () => void } | null>(null);
   const [cols, setCols] = useState(Math.max(1, Math.round(columns)));
 
-  const activeTheme = theme || (resolvedTheme === 'light' ? 'light' : 'dark');
+  const activeTheme =
+    theme || (mounted && resolvedTheme === 'light' ? 'light' : 'dark');
   const palette = activeTheme === 'light' ? 'light' : 'dark';
   const glow = parseRgb(glowColor) ?? INK[palette];
   const settings: Settings = {
