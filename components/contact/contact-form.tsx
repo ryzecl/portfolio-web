@@ -8,7 +8,13 @@ import { Textarea } from '@/components/ui/textarea';
 import { Label } from '@/components/ui/label';
 import { MagicBento } from '@/components/ui/magic-bento';
 
-export function ContactForm() {
+interface ContactFormProps {
+  contactEmail?: string;
+}
+
+export function ContactForm({
+  contactEmail = 'ferrynoerhendriawan18@gmail.com',
+}: ContactFormProps) {
   const [submitted, setSubmitted] = useState(false);
   const [loading, setLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -38,6 +44,7 @@ export function ContactForm() {
           Accept: 'application/json',
         },
         body: JSON.stringify({
+          // Prefer setting NEXT_PUBLIC_WEB3FORMS_KEY in environment variables
           access_key:
             process.env.NEXT_PUBLIC_WEB3FORMS_KEY ||
             '22850c15-9843-4a16-a079-44371a863d40',
@@ -158,17 +165,17 @@ export function ContactForm() {
                     />
                   </div>
                   {errorMessage && (
-                    <div className="p-3.5 rounded-2xl bg-red-50 border border-red-200 text-xs text-red-800 flex items-start gap-2.5">
-                      <AlertCircle className="w-4 h-4 text-red-600 shrink-0 mt-0.5" />
+                    <div className="p-3.5 rounded-2xl bg-red-50 dark:bg-red-950/60 border border-red-200 dark:border-red-900/80 text-xs text-red-800 dark:text-red-200 flex items-start gap-2.5">
+                      <AlertCircle className="w-4 h-4 text-red-600 dark:text-red-400 shrink-0 mt-0.5" />
                       <div className="space-y-1">
                         <p className="font-semibold">{errorMessage}</p>
-                        <p className="text-[11px] text-red-700">
+                        <p className="text-[11px] text-red-700 dark:text-red-300">
                           Direct email:{' '}
                           <a
-                            href="mailto:ferrynoerhendriawan18@gmail.com"
-                            className="underline font-mono text-red-800 font-medium"
+                            href={`mailto:${contactEmail}`}
+                            className="underline font-mono text-red-800 dark:text-red-200 font-medium"
                           >
-                            ferrynoerhendriawan18@gmail.com
+                            {contactEmail}
                           </a>
                         </p>
                       </div>
@@ -189,7 +196,7 @@ export function ContactForm() {
                           setFormData({ ...formData, name: e.target.value })
                         }
                         placeholder="Name or Organization"
-                        className="bg-surface-raised border-border rounded-xl text-xs h-9"
+                        className="bg-surface-raised border-border rounded-xl text-xs h-11"
                       />
                     </div>
 
@@ -206,7 +213,7 @@ export function ContactForm() {
                           setFormData({ ...formData, email: e.target.value })
                         }
                         placeholder="name@example.com"
-                        className="bg-surface-raised border-border rounded-xl text-xs h-9"
+                        className="bg-surface-raised border-border rounded-xl text-xs h-11"
                       />
                     </div>
                   </div>
@@ -221,7 +228,7 @@ export function ContactForm() {
                       onChange={(e) =>
                         setFormData({ ...formData, subject: e.target.value })
                       }
-                      className="flex h-9 w-full rounded-xl border border-border bg-surface-raised px-3 py-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:border-accent focus-visible:ring-1 focus-visible:ring-accent transition-colors cursor-pointer select-none"
+                      className="flex h-11 w-full rounded-xl border border-border bg-surface-raised px-3 py-1.5 text-xs text-foreground focus-visible:outline-none focus-visible:border-accent focus-visible:ring-2 focus-visible:ring-accent transition-colors cursor-pointer select-none"
                     >
                       <option value="Internship Opportunity" className="bg-surface text-foreground">
                         Internship Opportunity

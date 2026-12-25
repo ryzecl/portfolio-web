@@ -13,7 +13,6 @@ interface ErrorProps {
 
 export default function ErrorBoundary({ error, reset }: ErrorProps) {
   useEffect(() => {
-    // Log exception to standard console for debugging
     console.error('Unhandled runtime exception captured by ErrorBoundary:', error);
   }, [error]);
 
@@ -22,41 +21,38 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
       <DotBackground />
 
       <div className="relative z-10 w-full max-w-md mx-auto text-center space-y-6">
-        {/* Status Badge */}
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-amber-500 dark:text-amber-400 font-mono text-xs shadow-2xs">
-          <AlertTriangle className="w-3.5 h-3.5" />
+        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-amber-600 dark:text-amber-400 font-mono text-xs shadow-2xs">
+          <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />
           <span>500 // UNEXPECTED_EXCEPTION</span>
         </div>
 
-        {/* Ghost Typography & Headings */}
         <div className="space-y-2">
           <div className="font-mono text-6xl sm:text-7xl font-extrabold tracking-tighter text-foreground/20 select-none">
             500
           </div>
           <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-foreground font-mono">
-            Terjadi Kendala Sistem
+            Something Went Wrong
           </h1>
           <p className="text-xs sm:text-sm text-muted leading-relaxed max-w-sm mx-auto">
-            Komponen mengalami anomali saat memproses data. Anda dapat mencoba memuat ulang atau kembali ke beranda.
+            An unexpected error occurred while rendering this page. You can try again or return to the homepage.
           </p>
 
           {error.digest && (
-            <p className="text-[10px] font-mono text-muted/60 mt-1">
+            <p className="text-[10px] font-mono text-muted mt-1">
               Error Digest: {error.digest}
             </p>
           )}
         </div>
 
-        {/* Action Buttons */}
         <div className="pt-2 flex flex-col sm:flex-row items-center justify-center gap-3">
           <Button
             onClick={() => reset()}
             variant="primary"
             size="md"
-            className="w-full sm:w-auto font-mono text-xs inline-flex items-center justify-center gap-2"
+            className="w-full sm:w-auto font-mono text-xs inline-flex items-center justify-center gap-2 cursor-pointer"
           >
-            <RefreshCw className="w-3.5 h-3.5 text-accent" />
-            <span>Coba Lagi (Retry)</span>
+            <RefreshCw className="w-3.5 h-3.5 text-accent" aria-hidden="true" />
+            <span>Try Again</span>
           </Button>
 
           <Button
@@ -66,8 +62,8 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
             className="w-full sm:w-auto font-mono text-xs inline-flex items-center justify-center gap-2"
           >
             <Link href="/">
-              <Home className="w-3.5 h-3.5 text-muted" />
-              <span>Kembali ke Beranda</span>
+              <Home className="w-3.5 h-3.5 text-muted" aria-hidden="true" />
+              <span>Back to Home</span>
             </Link>
           </Button>
         </div>

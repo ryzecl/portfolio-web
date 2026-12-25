@@ -33,9 +33,9 @@
     "eyebrow": "INFORMATION SYSTEMS · SOFTWARE DEVELOPMENT",
     "headline": "Fullstack Developer",
     "locationText": "from Indonesia",
-    "description": "Information Systems student with practical experience building clean, scalable digital products. I transform ideas into intuitive experiences through thoughtful design and robust code.",
+    "description": "Information Systems student building web and mobile applications with Laravel, Next.js, and relational databases.",
     "primaryCta": {
-      "label": "View More",
+      "label": "About & Work",
       "href": "#about-me"
     }
   },
@@ -81,7 +81,7 @@
       "gpa": "3.96 / 4.00",
       "achievements": [
         "Best Student GPA for Information Systems (2025 & 2026)",
-        "1st Winner — Web Solution Business & Supply Chain in TechnoSpark Vol. 2 Competition at Horizon University Indonesia"
+        "1st Winner: Web Solution Business & Supply Chain in TechnoSpark Vol. 2 Competition at Horizon University Indonesia"
       ],
       "note": "Undergraduate degree focusing on software engineering, database systems, and business process modeling."
     },
@@ -92,8 +92,8 @@
       "endDate": "2023",
       "gpa": "90.15 / 100",
       "achievements": [
-        "Head of Student Council (Ketua OSIS) — Period 2022/2023",
-        "3rd Best Participant — Vocational Competency Assessment (Uji Kompetensi Keahlian TKJ)"
+        "Head of Student Council (Ketua OSIS), Period 2022/2023",
+        "3rd Best Participant: Vocational Competency Assessment (Uji Kompetensi Keahlian TKJ)"
       ],
       "note": "Vocational secondary education focused on computer networking, server administration, hardware diagnostics, and student organizational leadership."
     }

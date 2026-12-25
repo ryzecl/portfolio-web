@@ -1,6 +1,6 @@
-// app/layout.tsx (Metadata & Schema 100% Terjaga)
+// app/layout.tsx
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans } from 'next/font/google';
+import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
 import './globals.css';
 import { getSiteData } from '@/lib/data';
 import { JsonLd } from '@/components/ui/json-ld';
@@ -9,8 +9,11 @@ import { ThemeProvider } from '@/components/theme-provider';
 import NextTopLoader from 'nextjs-toploader';
 
 export const viewport: Viewport = {
-  themeColor: '#2563eb',
-  colorScheme: 'light',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#ffffff' },
+    { media: '(prefers-color-scheme: dark)', color: '#08090b' },
+  ],
+  colorScheme: 'light dark',
   width: 'device-width',
   initialScale: 1,
 };
@@ -21,10 +24,16 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: 'swap',
 });
 
+const jetbrainsMono = JetBrains_Mono({
+  subsets: ['latin'],
+  variable: '--font-jetbrains-mono',
+  display: 'swap',
+});
+
 export async function generateMetadata(): Promise<Metadata> {
   const site = getSiteData();
   const baseUrl = `https://${site.identity.domain}`;
-  const title = `${site.identity.name} — Software Developer & Information Systems Student`;
+  const title = `${site.identity.name} | Software Developer & Information Systems Student`;
   const description = site.hero.description;
 
   return {
@@ -82,7 +91,7 @@ export async function generateMetadata(): Promise<Metadata> {
           width: 1200,
           height: 630,
           type: 'image/png',
-          alt: `${site.identity.name} — Software Developer & Information Systems`,
+          alt: `${site.identity.name} - Software Developer & Information Systems`,
         },
       ],
     },
@@ -98,7 +107,6 @@ export async function generateMetadata(): Promise<Metadata> {
       canonical: baseUrl,
     },
     other: {
-      'theme-color': '#2563eb',
       'msapplication-TileColor': '#2563eb',
     },
   };
@@ -117,12 +125,9 @@ export default function RootLayout({
       '@context': 'https://schema.org',
       '@type': 'Person',
       name: site.identity.name,
-      alternateName: [
-        'Ferry Hendriawan',
-        'Ferry N. Hendriawan',
-      ],
+      alternateName: ['Ferry Hendriawan', 'Ferry N. Hendriawan'],
       url: baseUrl,
-      image: `${baseUrl}/images/ferry.png`,
+      image: `${baseUrl}${site.hero.avatar || '/images/ferry.png'}`,
       jobTitle: site.identity.title,
       description: site.hero.description,
       knowsAbout: [
@@ -143,6 +148,7 @@ export default function RootLayout({
       sameAs: [
         site.contact.github,
         site.contact.linkedin,
+        site.contact.instagram,
       ].filter(Boolean),
     },
     {
@@ -160,8 +166,12 @@ export default function RootLayout({
   ];
 
   return (
-    <html lang="en" className={plusJakartaSans.variable} suppressHydrationWarning>
-      <body className="font-sans bg-background text-foreground min-h-screen selection:bg-accent selection:text-white antialiased">
+    <html
+      lang="en"
+      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      suppressHydrationWarning
+    >
+      <body className="font-sans bg-background text-foreground min-h-screen selection:bg-accent-strong selection:text-white antialiased">
         <ThemeProvider attribute="class" defaultTheme="system" enableSystem disableTransitionOnChange>
           <NextTopLoader
             color="#2563eb"
@@ -175,11 +185,9 @@ export default function RootLayout({
             shadow="0 0 10px rgba(37, 99, 235, 0.6), 0 0 5px rgba(37, 99, 235, 0.4)"
             zIndex={99999}
           />
-          {/* Schema JSON-LD tetap aktif untuk seluruh website */}
           {structuredSchemas.map((schema, i) => (
             <JsonLd key={i} data={schema} />
           ))}
-          {/* Konten halaman dirender di sini tanpa navbar/footer publik menimpa dashboard */}
           {children}
           <Analytics />
         </ThemeProvider>

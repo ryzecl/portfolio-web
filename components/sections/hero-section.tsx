@@ -4,6 +4,7 @@ import React, { useState, useEffect, useRef } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
 import dynamic from 'next/dynamic';
+import { useTheme } from 'next-themes';
 import { HeroData, SiteIdentity } from '@/lib/types';
 import { ArrowRight } from 'lucide-react';
 import { IndonesiaFlag } from '@/components/ui/indonesia-flag';
@@ -21,6 +22,7 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ hero, identity }: HeroSectionProps) {
+  const { resolvedTheme } = useTheme();
   const greetings =
     hero.greetings && hero.greetings.length > 0
       ? hero.greetings
@@ -117,12 +119,12 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
   const headline = hero.headline || 'Fullstack Developer';
 
   const headlineWords = headline.split(' ');
-  const widestWord = headlineWords.find((w) => w.toLowerCase().includes('developer')) || headlineWords[0] || headline;
+  const isDark = isMounted && resolvedTheme === 'dark';
 
   return (
     <section
       ref={containerRef}
-      className="relative h-screen min-h-dvh w-full flex flex-col justify-center pt-20 pb-10 sm:pt-24 sm:pb-12 bg-background text-foreground overflow-hidden"
+      className="relative min-h-dvh w-full flex flex-col justify-center pt-20 pb-10 sm:pt-24 sm:pb-12 bg-background text-foreground overflow-hidden"
     >
       {/* MicroSlats Ambient Background: Desktop only, paused/unmounted when scrolled out of view */}
       {isMounted && !isMobile && isHeroVisible && (
@@ -157,7 +159,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
             <div className="flex items-center text-xl sm:text-3xl md:text-4xl font-bold tracking-tight text-foreground">
               <span className="min-w-[1ch] inline-block">{text}</span>
               <span
-                className="inline-block w-[2.5px] sm:w-[3.5px] h-[0.9em] bg-accent ml-1 align-middle animate-pulse"
+                className="inline-block w-[2.5px] sm:w-[3.5px] h-[0.9em] bg-accent ml-1 align-middle animate-pulse motion-reduce:animate-none"
                 aria-hidden="true"
               />
               <span className="ml-2 sm:ml-3 font-semibold text-muted">
@@ -245,8 +247,8 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
           <div className="flex items-center justify-center sm:justify-start gap-2.5 sm:gap-3.5 text-xl sm:text-3xl md:text-4xl lg:text-[46px] font-semibold tracking-tight mt-2 sm:mt-3">
             <ShinyText
               text={hero.locationText || 'from Indonesia'}
-              color="#52525b"
-              shineColor="#ffffff"
+              color={isDark ? '#9ca3af' : '#52525b'}
+              shineColor={isDark ? '#ffffff' : '#09090b'}
               speed={2.5}
               shineWidth={45}
               glow={0.2}
@@ -263,7 +265,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
                 {...(hero.primaryCta?.href?.startsWith('http') || hero.primaryCta?.href?.endsWith('.pdf')
                   ? { target: '_blank', rel: 'noopener noreferrer' }
                   : {})}
-                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 shadow-sm transition-all active:translate-y-px"
+                className="group inline-flex items-center gap-2.5 px-6 py-3 rounded-full bg-foreground text-background font-semibold text-sm hover:opacity-90 shadow-sm transition-all active:translate-y-px focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:ring-offset-2 focus-visible:ring-offset-background"
               >
                 <span>{hero.primaryCta?.label || 'View More'}</span>
                 <ArrowRight className="w-4 h-4 group-hover:translate-x-0.5 transition-transform" />

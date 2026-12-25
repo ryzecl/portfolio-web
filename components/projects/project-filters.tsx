@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import { ProjectItem } from '@/lib/types';
 import { ProjectCard } from './project-card';
-import { Search, FolderGit2, Layers, Sparkles, Filter, X } from 'lucide-react';
+import { Search, FolderGit2, Layers, Filter, X } from 'lucide-react';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
 interface ProjectFiltersProps {
@@ -67,7 +67,7 @@ export function ProjectFilters({
                   All Works ({initialProjects.length})
                 </TabsTrigger>
                 <TabsTrigger value="featured" className="gap-1.5 text-xs shrink-0 px-3 sm:px-3.5 flex-1 sm:flex-initial">
-                  <Sparkles className="w-3.5 h-3.5" />
+                  <FolderGit2 className="w-3.5 h-3.5" aria-hidden="true" />
                   Featured ({featuredCount})
                 </TabsTrigger>
               </TabsList>
@@ -82,7 +82,7 @@ export function ProjectFilters({
               placeholder="Search project, stack, or role..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-9 pr-8 py-1.5 text-xs rounded-xl bg-surface border border-border text-foreground placeholder:text-muted focus:outline-hidden focus:border-accent transition-colors"
+              className="w-full pl-9 pr-8 py-2.5 min-h-[40px] text-xs rounded-xl bg-surface border border-border text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent transition-colors"
             />
             {searchQuery && (
               <button
@@ -107,7 +107,7 @@ export function ProjectFilters({
           <button
             type="button"
             onClick={() => setSelectedCategory('All')}
-            className={`text-xs px-3 py-1 rounded-full font-mono transition-all shrink-0 border cursor-pointer ${
+            className={`text-xs px-3 py-2 sm:py-1.5 min-h-[36px] sm:min-h-0 rounded-full font-mono transition-all shrink-0 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
               selectedCategory === 'All'
                 ? 'bg-surface-raised text-accent border-accent/40 font-semibold shadow-2xs'
                 : 'bg-surface text-muted border-border hover:text-foreground'
@@ -126,7 +126,7 @@ export function ProjectFilters({
                 key={cat}
                 type="button"
                 onClick={() => setSelectedCategory(cat)}
-                className={`text-xs px-3 py-1 rounded-full font-mono transition-all shrink-0 border cursor-pointer ${
+                className={`text-xs px-3 py-2 sm:py-1.5 min-h-[36px] sm:min-h-0 rounded-full font-mono transition-all shrink-0 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   selectedCategory.toLowerCase() === cat.toLowerCase()
                     ? 'bg-surface-raised text-accent border-accent/40 font-semibold shadow-2xs'
                     : 'bg-surface text-muted border-border hover:text-foreground'
@@ -194,7 +194,7 @@ export function ProjectFilters({
               setSearchQuery('');
               setActiveTab('all');
             }}
-            className="mt-2 text-xs font-mono text-accent font-semibold hover:underline cursor-pointer"
+            className="mt-2 text-xs font-mono text-accent font-semibold hover:underline cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent rounded-sm"
           >
             Reset all filters
           </button>

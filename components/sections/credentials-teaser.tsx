@@ -90,6 +90,7 @@ export function CredentialsTeaser({
       id: spotlightCert.id,
       colSpan: 2,
       rowSpan: 3,
+      ariaLabel: `View certificate details for ${spotlightCert.title}`,
       onClick: () => handleOpenCertificate(spotlightCert),
       content: (
         <div className="flex flex-col justify-between h-full p-3 sm:p-5 relative group cursor-pointer">
@@ -136,6 +137,7 @@ export function CredentialsTeaser({
       id: cert.id,
       colSpan: 1,
       rowSpan: 1,
+      ariaLabel: `View certificate details for ${cert.title}`,
       onClick: () => handleOpenCertificate(cert),
       content: (
         <div className="flex flex-col justify-between h-full p-2.5 sm:p-3 relative group cursor-pointer">

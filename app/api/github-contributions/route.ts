@@ -9,9 +9,8 @@ export interface ContributionDay {
   text: string;
 }
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const username = searchParams.get('username') || 'ryzecl';
+export async function GET() {
+  const username = 'ryzecl';
 
   try {
     const response = await fetch(
@@ -23,6 +22,7 @@ export async function GET(request: Request) {
           Accept: 'text/html,application/xhtml+xml',
         },
         next: { revalidate: 3600 },
+        signal: AbortSignal.timeout(5_000),
       }
     );
 

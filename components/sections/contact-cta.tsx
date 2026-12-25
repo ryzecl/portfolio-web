@@ -1,7 +1,8 @@
 'use client';
 
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import dynamic from 'next/dynamic';
+import { useTheme } from 'next-themes';
 import { ContactData, SiteIdentity } from '@/lib/types';
 import { Button } from '@/components/ui/button';
 import { Mail, ArrowUpRight } from 'lucide-react';
@@ -44,6 +45,30 @@ export function ContactCta({
 }: ContactCtaProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const cardRef = useRef<HTMLDivElement>(null);
+  const { resolvedTheme } = useTheme();
+  const [mounted, setMounted] = useState(false);
+  const [isVisible, setIsVisible] = useState(false);
+  const [prefersReducedMotion, setPrefersReducedMotion] = useState(false);
+
+  useEffect(() => {
+    setMounted(true);
+    setPrefersReducedMotion(
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    );
+
+    const el = sectionRef.current;
+    if (!el || typeof IntersectionObserver === 'undefined') {
+      setIsVisible(true);
+      return;
+    }
+
+    const observer = new IntersectionObserver(
+      ([entry]) => setIsVisible(entry.isIntersecting),
+      { rootMargin: '200px' }
+    );
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
@@ -78,23 +103,25 @@ export function ContactCta({
       <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
         <div ref={cardRef} className="relative rounded-3xl bg-surface border border-border p-8 sm:p-12 lg:p-16 flex flex-col md:flex-row md:items-center justify-between gap-10 shadow-sm overflow-hidden">
           {/* Ambient LiquidEther Fluid Simulation Background */}
-          <div className="absolute inset-0 pointer-events-none opacity-45 dark:opacity-60 transition-opacity duration-700">
-            <LiquidEther
-              lightMode={true}
-              colors={['#1d4ed8', '#2563eb', '#60a5fa']}
-              intensity={1.2}
-              mouseForce={20}
-              cursorSize={90}
-              persistence={0.7}
-              viscosity={0.25}
-              resolution={0.5}
-              autoDemo={true}
-              autoSpeed={0.35}
-              autoIntensity={1.8}
-              backgroundColor="transparent"
-              className="w-full h-full"
-            />
-          </div>
+          {mounted && isVisible && !prefersReducedMotion && (
+            <div className="absolute inset-0 pointer-events-none opacity-45 dark:opacity-50 transition-opacity duration-700">
+              <LiquidEther
+                lightMode={resolvedTheme === 'light'}
+                colors={['#1d4ed8', '#2563eb', '#60a5fa']}
+                intensity={1.2}
+                mouseForce={20}
+                cursorSize={90}
+                persistence={0.7}
+                viscosity={0.25}
+                resolution={0.5}
+                autoDemo={true}
+                autoSpeed={0.35}
+                autoIntensity={1.8}
+                backgroundColor="transparent"
+                className="w-full h-full"
+              />
+            </div>
+          )}
 
           <div className="relative z-10 space-y-4 max-w-xl">
             <div className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-wider text-muted font-medium">

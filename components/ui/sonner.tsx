@@ -27,7 +27,7 @@ const Toaster = ({ ...props }: SonnerProps) => {
           title: 'group-[.toast]:text-zinc-100 font-medium text-xs sm:text-[13px]',
           description: 'group-[.toast]:text-zinc-400 text-xs font-normal mt-0.5',
           actionButton:
-            'group-[.toast]:bg-accent group-[.toast]:text-white font-sans text-xs font-medium rounded-lg',
+            'group-[.toast]:bg-accent-strong group-[.toast]:text-white font-sans text-xs font-medium rounded-lg',
           cancelButton:
             'group-[.toast]:bg-zinc-800 group-[.toast]:text-zinc-300 font-sans text-xs rounded-lg',
         },

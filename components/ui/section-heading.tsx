@@ -22,6 +22,7 @@ interface SectionHeadingProps {
   title: string;
   description?: string;
   align?: 'left' | 'center';
+  as?: 'h1' | 'h2';
   className?: string;
 }
 
@@ -32,8 +33,10 @@ export function SectionHeading({
   title,
   description,
   align = 'left',
+  as = 'h2',
   className,
 }: SectionHeadingProps) {
+  const HeadingTag = as;
   return (
     <div
       className={cn(
@@ -95,9 +98,9 @@ export function SectionHeading({
         </div>
       )}
 
-      <h2 className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-foreground text-balance">
+      <HeadingTag className="text-2xl sm:text-3xl lg:text-4xl font-black tracking-tight text-foreground text-balance">
         {title}
-      </h2>
+      </HeadingTag>
 
       {description && (
         <p className="text-base sm:text-lg text-muted font-normal leading-relaxed text-balance">

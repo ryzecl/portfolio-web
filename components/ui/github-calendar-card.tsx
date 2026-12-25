@@ -135,10 +135,7 @@ export function GitHubCalendarCard({
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-border/80">
         <div className="space-y-1">
           <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent opacity-75" />
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-accent" />
-            </span>
+            <span className="inline-flex rounded-full h-2 w-2 bg-accent" aria-hidden="true" />
             <span className="text-xs font-mono uppercase tracking-widest text-muted font-medium">
               Open Source &amp; Engineering Activity
             </span>

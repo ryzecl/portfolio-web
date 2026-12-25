@@ -108,7 +108,7 @@ export function SiteHeader({ site }: SiteHeaderProps) {
         >
           {site.identity.wordmark || 'FNH.'}
         </Link>
-        <ThemeToggle className="size-8" />
+        <ThemeToggle className="size-10" />
       </header>
 
       {/* Desktop Top-Right Floating Theme Toggle */}

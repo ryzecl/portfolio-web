@@ -2,14 +2,12 @@ import React from 'react';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
+import { getSiteData } from '@/lib/data';
 import {
-  getAllProjects,
-  getAllProjectSlugs,
-  getProjectBySlug,
-  getSiteData,
-} from '@/lib/data';
-import { createClient } from '@/lib/server';
-import { ProjectItem } from '@/lib/types';
+  getPublicProjectBySlug,
+  getPublicProjects,
+  getPublicProjectSlugs,
+} from '@/lib/queries';
 import { ProjectMediaViewer } from '@/components/projects/project-media-viewer';
 import { JsonLd } from '@/components/ui/json-ld';
 import { DotBackground } from '@/components/ui/dot-background';
@@ -34,6 +32,7 @@ import {
 import { GithubIcon } from '@/components/ui/icons';
 import { cn } from '@/lib/utils';
 
+export const revalidate = 3600;
 export const dynamicParams = true;
 
 interface ProjectPageProps {
@@ -42,152 +41,8 @@ interface ProjectPageProps {
   }>;
 }
 
-async function fetchProject(slug: string): Promise<ProjectItem | null> {
-  try {
-    const supabase = await createClient();
-    const { data: item } = await supabase
-      .from('projects')
-      .select(`
-        id,
-        title,
-        slug,
-        summary,
-        description,
-        problem,
-        solution,
-        contribution,
-        role,
-        year,
-        status,
-        cover_image,
-        preview_images,
-        demo_url,
-        repo_url,
-        highlights,
-        architecture,
-        priority,
-        category:project_categories(id, name),
-        technologies(id, name, slug)
-      `)
-      .eq('slug', slug)
-      .maybeSingle();
-
-    if (item) {
-      return {
-        slug: item.slug,
-        title: item.title,
-        category: (item.category as any)?.name || 'General',
-        summary: item.summary,
-        description: item.description || item.summary,
-        coverImage: item.cover_image || '/images/project-placeholder.png',
-        previewImages: Array.isArray(item.preview_images) ? item.preview_images : [],
-        technologies: (item.technologies as any[])?.map((t) => t.name) || [],
-        featured: (item.priority ?? 0) > 0,
-        status: item.status || 'Completed',
-        year: item.year || '2026',
-        role: item.role || 'Full-Stack Developer',
-        problem: item.problem || '',
-        solution: item.solution || '',
-        architecture: item.architecture || [],
-        highlights: item.highlights || [],
-        contribution: item.contribution || '',
-        challenges: [],
-        learnings: [],
-        links: {
-          demo: item.demo_url || undefined,
-          repository: item.repo_url || undefined,
-        },
-        visual: {
-          type: 'mockup',
-          coverImage: item.cover_image || '/images/project-placeholder.png',
-          alt: item.title,
-        },
-      };
-    }
-  } catch {
-    // fallback if offline or db error
-  }
-
-  return getProjectBySlug(slug) || null;
-}
-
-async function fetchAllProjects(): Promise<ProjectItem[]> {
-  try {
-    const supabase = await createClient();
-    const { data: dbProjects } = await supabase
-      .from('projects')
-      .select(`
-        id,
-        title,
-        slug,
-        summary,
-        description,
-        problem,
-        solution,
-        contribution,
-        role,
-        year,
-        status,
-        cover_image,
-        preview_images,
-        demo_url,
-        repo_url,
-        highlights,
-        architecture,
-        priority,
-        category:project_categories(id, name),
-        technologies(id, name, slug)
-      `)
-      .order('priority', { ascending: true })
-      .order('created_at', { ascending: false });
-
-    if (dbProjects && dbProjects.length > 0) {
-      const sortedProjects = [...dbProjects].sort((a, b) => {
-        const pA = a.priority && a.priority > 0 ? a.priority : 999;
-        const pB = b.priority && b.priority > 0 ? b.priority : 999;
-        return pA - pB;
-      });
-
-      return sortedProjects.map((item) => ({
-        slug: item.slug,
-        title: item.title,
-        category: (item.category as any)?.name || 'General',
-        summary: item.summary,
-        description: item.description || item.summary,
-        coverImage: item.cover_image || '/images/project-placeholder.png',
-        previewImages: Array.isArray(item.preview_images) ? item.preview_images : [],
-        technologies: (item.technologies as any[])?.map((t) => t.name) || [],
-        featured: (item.priority ?? 0) > 0,
-        status: item.status || 'Completed',
-        year: item.year || '2026',
-        role: item.role || 'Full-Stack Developer',
-        problem: item.problem || '',
-        solution: item.solution || '',
-        architecture: item.architecture || [],
-        highlights: item.highlights || [],
-        contribution: item.contribution || '',
-        challenges: [],
-        learnings: [],
-        links: {
-          demo: item.demo_url || undefined,
-          repository: item.repo_url || undefined,
-        },
-        visual: {
-          type: 'mockup',
-          coverImage: item.cover_image || '/images/project-placeholder.png',
-          alt: item.title,
-        },
-      }));
-    }
-  } catch {
-    // fallback
-  }
-
-  return getAllProjects();
-}
-
 export async function generateStaticParams() {
-  const slugs = getAllProjectSlugs();
+  const slugs = await getPublicProjectSlugs();
   return slugs.map((slug) => ({ slug }));
 }
 
@@ -195,7 +50,7 @@ export async function generateMetadata({
   params,
 }: ProjectPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const project = await fetchProject(slug);
+  const project = await getPublicProjectBySlug(slug);
   const site = getSiteData();
 
   if (!project) {
@@ -205,7 +60,7 @@ export async function generateMetadata({
   }
 
   const baseUrl = `https://${site.identity.domain}`;
-  const title = `${project.title} — Project by ${site.identity.name}`;
+  const fullTitle = `${project.title} · ${site.identity.name}`;
   const description = project.summary;
   const canonical = `${baseUrl}/projects/${slug}`;
 
@@ -216,10 +71,10 @@ export async function generateMetadata({
   const fullOgImage = ogImage.startsWith('http') ? ogImage : `${baseUrl}${ogImage}`;
 
   return {
-    title,
+    title: project.title,
     description,
     openGraph: {
-      title,
+      title: fullTitle,
       description,
       url: canonical,
       type: 'article',
@@ -233,7 +88,7 @@ export async function generateMetadata({
     },
     twitter: {
       card: 'summary_large_image',
-      title,
+      title: fullTitle,
       description,
       images: [fullOgImage],
       creator: '@ryzecl',
@@ -247,7 +102,10 @@ export async function generateMetadata({
 
 export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const { slug } = await params;
-  const project = await fetchProject(slug);
+  const [project, projectsData] = await Promise.all([
+    getPublicProjectBySlug(slug),
+    getPublicProjects(),
+  ]);
 
   if (!project) {
     notFound();
@@ -255,7 +113,7 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
 
   const site = getSiteData();
   const baseUrl = `https://${site.identity.domain}`;
-  const allProjects = await fetchAllProjects();
+  const allProjects = projectsData.projects;
   const currentIndex = allProjects.findIndex((p) => p.slug === slug);
   const prevProject = currentIndex > 0 ? allProjects[currentIndex - 1] : null;
   const nextProject =
@@ -269,6 +127,12 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   const hasDemo = Boolean(project.links?.demo && project.links.demo.trim() !== '');
   const hasRepo = Boolean(project.links?.repository && project.links.repository.trim() !== '');
   const hasAnyLink = hasDemo || hasRepo;
+
+  const fullImageUrl = project.coverImage
+    ? project.coverImage.startsWith('http')
+      ? project.coverImage
+      : `${baseUrl}${project.coverImage}`
+    : '';
 
   const projectSchema = {
     '@context': 'https://schema.org',
@@ -286,9 +150,9 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
       sameAs: [site.contact.github, site.contact.linkedin].filter(Boolean),
     },
     ...(project.links?.repository ? { codeRepository: project.links.repository } : {}),
-    ...(project.links?.demo ? { url: project.links.demo } : {}),
-    ...(project.coverImage
-      ? { image: { '@type': 'ImageObject', url: `${baseUrl}${project.coverImage}`, name: project.title } }
+    ...(project.links?.demo ? { sameAs: project.links.demo } : {}),
+    ...(fullImageUrl
+      ? { image: { '@type': 'ImageObject', url: fullImageUrl, name: project.title } }
       : {}),
     ...(project.year ? { dateCreated: project.year } : {}),
   };

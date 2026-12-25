@@ -92,6 +92,7 @@ export function CredentialsClientView({
         {/* Page Header */}
         <div className="mb-12 space-y-4">
           <SectionHeading
+            as="h1"
             breadcrumb={[
               { label: 'Home', href: '/' },
               { label: 'Credentials' },
@@ -161,7 +162,7 @@ export function CredentialsClientView({
                 placeholder="Search skill, issuer, or tool..."
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
-                className="w-full pl-9 pr-3 py-1.5 text-xs rounded-xl bg-surface border border-border text-foreground placeholder:text-muted focus:outline-hidden focus:border-accent transition-colors"
+                className="w-full pl-9 pr-3 py-2.5 min-h-[40px] text-xs rounded-xl bg-surface border border-border text-foreground placeholder:text-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent focus-visible:border-accent transition-colors"
               />
             </div>
           </div>
@@ -174,8 +175,9 @@ export function CredentialsClientView({
                 Cert Category:
               </span>
               <button
+                type="button"
                 onClick={() => setSelectedCategory('All')}
-                className={`text-xs px-3 py-1 rounded-full font-mono transition-all shrink-0 border ${
+                className={`text-xs px-3 py-2 sm:py-1.5 min-h-[36px] sm:min-h-0 rounded-full font-mono transition-all shrink-0 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                   selectedCategory === 'All'
                     ? 'bg-surface-raised text-accent border-accent/40 font-semibold shadow-2xs'
                     : 'bg-surface text-muted border-border hover:text-foreground'
@@ -188,8 +190,9 @@ export function CredentialsClientView({
                 return (
                   <button
                     key={cat}
+                    type="button"
                     onClick={() => setSelectedCategory(cat)}
-                    className={`text-xs px-3 py-1 rounded-full font-mono transition-all shrink-0 border ${
+                    className={`text-xs px-3 py-2 sm:py-1.5 min-h-[36px] sm:min-h-0 rounded-full font-mono transition-all shrink-0 border cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent ${
                       selectedCategory === cat
                         ? 'bg-surface-raised text-accent border-accent/40 font-semibold shadow-2xs'
                         : 'bg-surface text-muted border-border hover:text-foreground'

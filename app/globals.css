@@ -47,7 +47,7 @@
   --radius-lg: var(--radius);
 
   --font-sans: var(--font-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
   --font-jakarta: var(--font-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
@@ -107,14 +107,14 @@
   --muted-dark: #71717a;
   --border: #292d35;
   --border-subtle: #1f2229;
-  --accent: #2563eb;
-  --accent-strong: #1d4ed8;
-  --accent-subtle: rgba(37, 99, 235, 0.15);
+  --accent: #60a5fa;
+  --accent-strong: #2563eb;
+  --accent-subtle: rgba(96, 165, 250, 0.14);
 
-  --color-accent: #2563eb;
-  --color-accent-strong: #1d4ed8;
+  --color-accent: #60a5fa;
+  --color-accent-strong: #2563eb;
   --color-accent-content: #ffffff;
-  --color-accent-subtle: rgba(37, 99, 235, 0.15);
+  --color-accent-subtle: rgba(96, 165, 250, 0.14);
 
   /* Shadcn UI Variables (Dark) */
   --card: #101216;
@@ -126,7 +126,7 @@
   --secondary: #171a20;
   --secondary-foreground: #f4f5f7;
   --muted-foreground: #a1a6b0;
-  --accent-foreground: #fafafa;
+  --accent-foreground: #08090b;
   --destructive: #7f1d1d;
   --destructive-foreground: #fafafa;
   --input: #292d35;
@@ -198,7 +198,7 @@ body {
 }
 
 ::selection {
-  background-color: #2563eb;
+  background-color: var(--accent-strong);
   color: #ffffff;
 }
 

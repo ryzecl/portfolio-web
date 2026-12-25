@@ -81,7 +81,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
         >
           <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-accent font-bold text-xs" aria-hidden="true">✦</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-accent" aria-hidden="true" />
               <span className="text-xs font-mono uppercase tracking-widest text-muted font-semibold">
                 Selected Works
               </span>
@@ -126,7 +126,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
 
                     {/* Floating Circular Action Button */}
                     <div
-                      className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:bg-accent group-hover:text-white"
+                      className="absolute bottom-4 right-4 sm:bottom-6 sm:right-6 w-11 h-11 sm:w-12 sm:h-12 rounded-full bg-foreground text-background flex items-center justify-center shadow-lg transition-all duration-300 group-hover:scale-110 group-hover:bg-accent-strong group-hover:text-white"
                       aria-hidden="true"
                     >
                       <ArrowUpRight className="w-5 h-5 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

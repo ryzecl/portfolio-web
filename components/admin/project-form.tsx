@@ -998,7 +998,7 @@ export function ProjectForm({
                       alt={`New file ${idx + 1}`}
                       className="w-full h-full object-cover"
                     />
-                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-accent text-[9px] font-mono text-white font-bold">
+                    <span className="absolute top-1 left-1 px-1.5 py-0.5 rounded bg-accent-strong text-[9px] font-mono text-white font-bold">
                       New #{idx + 1}
                     </span>
                   </div>
@@ -1185,7 +1185,7 @@ export function ProjectForm({
                                   className={cn(
                                     'flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors',
                                     isSelected
-                                      ? 'bg-accent border-accent text-white'
+                                      ? 'bg-accent-strong border-accent-strong text-white'
                                       : 'border-border bg-surface-raised'
                                   )}
                                 >

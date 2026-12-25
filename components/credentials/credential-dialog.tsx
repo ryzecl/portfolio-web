@@ -94,7 +94,7 @@ export function CredentialDialog({
               CREDENTIAL IDENTIFIER
             </span>
             <span className="text-foreground font-mono font-bold text-xs sm:text-sm tracking-wide">
-              {item.credentialId || 'TIK 1565 66081 2026'}
+              {item.credentialId?.trim() || 'On Institutional Record'}
             </span>
           </div>
 
@@ -103,7 +103,7 @@ export function CredentialDialog({
               href={item.credentialUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface-raised hover:bg-accent hover:text-white border border-border hover:border-accent font-medium text-xs text-foreground transition-all duration-200 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent shrink-0"
+              className="inline-flex items-center gap-1.5 px-4 py-2.5 rounded-lg bg-surface-raised hover:bg-accent-strong hover:text-white border border-border hover:border-accent-strong font-medium text-xs text-foreground transition-all duration-200 group focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-accent shrink-0"
             >
               <span>Verify Official Credential</span>
               <ArrowUpRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />

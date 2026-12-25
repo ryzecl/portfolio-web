@@ -34,6 +34,7 @@ export interface MagicBentoItem {
   label?: string;
   title?: string;
   description?: string;
+  ariaLabel?: string;
   icon?: ReactNode;
   image?: string;
   visual?: MagicBentoVisual | ReactNode;
@@ -745,7 +746,7 @@ const finite = (animation: Animation) => {
 const nameOf = (animation: Animation) => (animation as CSSAnimation).animationName || '';
 
 const MagicBento = ({
-  items = DEFAULT_ITEMS,
+  items = [],
   columns = 4,
   rowHeight = 200,
   gap = 12,
@@ -1410,7 +1411,17 @@ const MagicBento = ({
                 {...cardProps}
                 role={clickable ? 'button' : undefined}
                 tabIndex={clickable ? 0 : undefined}
-                aria-label={clickable ? entry.title : undefined}
+                aria-label={clickable ? entry.ariaLabel || entry.title : undefined}
+                onKeyDown={
+                  clickable
+                    ? (event) => {
+                        if (event.key === 'Enter' || event.key === ' ') {
+                          event.preventDefault();
+                          handleClick(event as unknown as ReactMouseEvent<HTMLElement>);
+                        }
+                      }
+                    : undefined
+                }
               >
                 {body}
               </div>

@@ -241,7 +241,7 @@ export function AboutMeSection({
         >
           <div className="space-y-2.5">
             <div className="flex items-center gap-2">
-              <span className="text-accent font-bold text-xs" aria-hidden="true">✦</span>
+              <span className="w-2.5 h-2.5 rounded-full bg-accent" aria-hidden="true" />
               <span className="text-xs uppercase tracking-widest text-muted font-semibold">
                 About Me
               </span>
@@ -335,7 +335,7 @@ export function AboutMeSection({
                   )}
                   <Link
                     href="#contact"
-                    className="inline-flex items-center justify-center min-h-11 gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background hover:bg-accent hover:text-white text-xs font-semibold transition-all duration-200 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+                    className="inline-flex items-center justify-center min-h-11 gap-2 px-4 py-2.5 rounded-xl bg-foreground text-background hover:bg-accent-strong hover:text-white text-xs font-semibold transition-all duration-200 shadow-2xs focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
                   >
                     <span>Get in Touch</span>
                     <ArrowRight className="w-3.5 h-3.5" />
