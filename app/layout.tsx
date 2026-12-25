@@ -1,6 +1,6 @@
 // app/layout.tsx
 import type { Metadata, Viewport } from 'next';
-import { Plus_Jakarta_Sans, JetBrains_Mono } from 'next/font/google';
+import { Plus_Jakarta_Sans } from 'next/font/google';
 import './globals.css';
 import { getSiteData } from '@/lib/data';
 import { JsonLd } from '@/components/ui/json-ld';
@@ -20,13 +20,7 @@ export const viewport: Viewport = {
 
 const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ['latin'],
-  variable: '--font-sans',
-  display: 'swap',
-});
-
-const jetbrainsMono = JetBrains_Mono({
-  subsets: ['latin'],
-  variable: '--font-jetbrains-mono',
+  variable: '--font-plus-jakarta-sans',
   display: 'swap',
 });
 
@@ -168,7 +162,7 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${plusJakartaSans.variable} ${jetbrainsMono.variable}`}
+      className={plusJakartaSans.variable}
       suppressHydrationWarning
     >
       <body className="font-sans bg-background text-foreground min-h-screen selection:bg-accent-strong selection:text-white antialiased">

@@ -167,112 +167,129 @@ export function GitHubCalendarCard({
       </div>
 
       {/* Heatmap Area */}
-      <div className="overflow-x-auto py-2">
-        {!mounted || loading ? (
-          <div className="w-full h-36 flex flex-col items-center justify-center gap-2 text-xs font-mono text-muted animate-pulse">
-            <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
-            <span>Fetching live GitHub contributions...</span>
-          </div>
-        ) : weeks.length > 0 ? (
-          <div className="inline-block min-w-full">
-            {/* Month Labels Header */}
-            <div className="flex items-center gap-2 mb-2 select-none">
-              <div className="w-6 shrink-0" aria-hidden="true" />
-              <div className="flex text-[10px] font-mono text-muted relative h-4">
-                {months.length > 0
-                  ? months.map((m, i) => (
-                      <span
-                        key={i}
-                        style={{ width: `${m.colspan * 16}px` }}
-                        className="shrink-0 text-left overflow-visible"
-                      >
-                        {m.name}
-                      </span>
-                    ))
-                  : monthLabels.map((lbl, i) => (
-                      <span
-                        key={i}
-                        className="absolute text-left"
-                        style={{ left: `${lbl.weekIndex * 16}px` }}
-                      >
-                        {lbl.name}
-                      </span>
-                    ))}
-              </div>
-            </div>
-
-            {/* Grid Container */}
-            <div className="flex items-start gap-2">
-              {/* Day of Week Labels (Mon, Wed, Fri) */}
-              <div className="w-6 shrink-0 flex flex-col justify-between text-[9px] font-mono text-muted py-0.5 select-none h-27">
-                <span className="leading-3">Mon</span>
-                <span className="leading-3">Wed</span>
-                <span className="leading-3">Fri</span>
-              </div>
-
-              {/* 53 Weeks Grid */}
-              <div className="flex gap-1">
-                {weeks.map((week, wIdx) => (
-                  <div key={wIdx} className="flex flex-col gap-1">
-                    {week.map((day) => {
-                      const colorClass =
-                        LEVEL_COLORS[day.level] || LEVEL_COLORS[0];
-
-                      return (
-                        <div
-                          key={day.date}
-                          role="img"
-                          aria-label={day.text}
-                          title={day.text}
-                          className={cn(
-                            'w-3 h-3 rounded-[3px] border border-transparent transition-all duration-150 cursor-pointer hover:scale-125 hover:z-10',
-                            colorClass
-                          )}
-                        />
-                      );
-                    })}
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Footer Summary & Legend */}
-            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-4 mt-2 border-t border-border/60 text-xs font-mono text-muted">
-              <div>
-                {typeof total === 'number' && (
-                  <span className="font-semibold text-foreground">
-                    {total.toLocaleString()} contributions in the last year
-                  </span>
-                )}
+      {!mounted || loading ? (
+        <div className="w-full h-36 flex flex-col items-center justify-center gap-2 text-xs font-mono text-muted animate-pulse py-2">
+          <div className="w-6 h-6 border-2 border-accent border-t-transparent rounded-full animate-spin" />
+          <span>Fetching live GitHub contributions...</span>
+        </div>
+      ) : weeks.length > 0 ? (
+        <>
+          <div className="overflow-x-auto py-2">
+            <div className="min-w-[840px] w-full">
+              {/* Month Labels Header */}
+              <div className="flex items-center gap-2 mb-2 select-none">
+                <div className="w-6 shrink-0" aria-hidden="true" />
+                <div
+                  className="grid flex-1 gap-1 text-[10px] font-mono text-muted h-4"
+                  style={{
+                    gridTemplateColumns: `repeat(${weeks.length}, minmax(12px, 1fr))`,
+                  }}
+                >
+                  {months.length > 0
+                    ? months.map((m, i) => (
+                        <span
+                          key={i}
+                          style={{
+                            gridColumn: `span ${m.colspan} / span ${m.colspan}`,
+                          }}
+                          className="text-left whitespace-nowrap overflow-visible"
+                        >
+                          {m.name}
+                        </span>
+                      ))
+                    : monthLabels.map((lbl, i) => (
+                        <span
+                          key={i}
+                          className="text-left whitespace-nowrap overflow-visible"
+                          style={{
+                            gridColumnStart: lbl.weekIndex + 1,
+                            gridRow: 1,
+                          }}
+                        >
+                          {lbl.name}
+                        </span>
+                      ))}
+                </div>
               </div>
 
-              {/* Color Legend */}
-              <div className="flex items-center gap-1.5 self-end sm:self-auto select-none">
-                <span className="text-[10px]">Less</span>
-                <div className="w-2.5 h-2.5 rounded-xs bg-border/60" />
-                <div className="w-2.5 h-2.5 rounded-xs bg-blue-200" />
-                <div className="w-2.5 h-2.5 rounded-xs bg-blue-400" />
-                <div className="w-2.5 h-2.5 rounded-xs bg-blue-600" />
-                <div className="w-2.5 h-2.5 rounded-xs bg-blue-800" />
-                <span className="text-[10px]">More</span>
+              {/* Grid Container */}
+              <div className="flex items-stretch gap-2">
+                {/* Day of Week Labels (Mon, Wed, Fri) */}
+                <div className="grid grid-rows-7 gap-1 self-stretch w-6 shrink-0 text-[9px] font-mono text-muted select-none items-center">
+                  <span className="row-start-2 leading-none">Mon</span>
+                  <span className="row-start-4 leading-none">Wed</span>
+                  <span className="row-start-6 leading-none">Fri</span>
+                </div>
+
+                {/* 53 Weeks Grid */}
+                <div
+                  className="grid flex-1 gap-1"
+                  style={{
+                    gridTemplateColumns: `repeat(${weeks.length}, minmax(12px, 1fr))`,
+                  }}
+                >
+                  {weeks.map((week, wIdx) => (
+                    <div key={wIdx} className="grid grid-rows-7 gap-1">
+                      {week.map((day) => {
+                        const colorClass =
+                          LEVEL_COLORS[day.level] || LEVEL_COLORS[0];
+
+                        return (
+                          <div
+                            key={day.date}
+                            role="img"
+                            aria-label={day.text}
+                            title={day.text}
+                            className={cn(
+                              'w-full aspect-square rounded-[3px] border border-transparent transition-all duration-150 cursor-pointer hover:scale-125 hover:z-10',
+                              colorClass
+                            )}
+                          />
+                        );
+                      })}
+                    </div>
+                  ))}
+                </div>
               </div>
             </div>
           </div>
-        ) : (
-          <div className="w-full py-8 text-center text-xs font-mono text-muted space-y-2">
-            <p>Could not load contributions heatmap directly.</p>
-            <a
-              href={githubUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-accent underline font-semibold inline-flex items-center gap-1"
-            >
-              <span>View full activity on github.com/{username}</span>
-              <ArrowUpRight className="w-3 h-3" />
-            </a>
+
+          {/* Footer Summary & Legend */}
+          <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 pt-4 mt-2 border-t border-border/60 text-xs font-mono text-muted">
+            <div>
+              {typeof total === 'number' && (
+                <span className="font-semibold text-foreground">
+                  {total.toLocaleString()} contributions in the last year
+                </span>
+              )}
+            </div>
+
+            {/* Color Legend */}
+            <div className="flex items-center gap-1.5 self-end sm:self-auto select-none">
+              <span className="text-[10px]">Less</span>
+              <div className="w-2.5 h-2.5 rounded-xs bg-border/60" />
+              <div className="w-2.5 h-2.5 rounded-xs bg-blue-200" />
+              <div className="w-2.5 h-2.5 rounded-xs bg-blue-400" />
+              <div className="w-2.5 h-2.5 rounded-xs bg-blue-600" />
+              <div className="w-2.5 h-2.5 rounded-xs bg-blue-800" />
+              <span className="text-[10px]">More</span>
+            </div>
           </div>
-        )}
-      </div>
+        </>
+      ) : (
+        <div className="w-full py-8 text-center text-xs font-mono text-muted space-y-2">
+          <p>Could not load contributions heatmap directly.</p>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-accent underline font-semibold inline-flex items-center gap-1"
+          >
+            <span>View full activity on github.com/{username}</span>
+            <ArrowUpRight className="w-3 h-3" />
+          </a>
+        </div>
+      )}
     </div>
   );
 }

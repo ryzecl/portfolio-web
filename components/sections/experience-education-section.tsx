@@ -272,7 +272,7 @@ export function ExperienceEducationSection({
       id="experience-education"
       className="relative z-10 py-16 sm:py-24 lg:py-32 bg-transparent text-foreground overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-20 sm:space-y-28">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 space-y-20 sm:space-y-28">
         {/* ==================== 1. EXPERIENCES ==================== */}
         <div ref={expBlockRef} id="experiences" className="space-y-8 sm:space-y-12">
           {/* Header */}

@@ -60,13 +60,8 @@ export default async function HomePage() {
       {/* Velocity Scroll Divider between Hero and About Me */}
       <VelocityDivider items={site.velocityScroll} />
 
-      {/* Main Content Area Below Hero with Dot Matrix Pattern */}
-      <div className="relative bg-tech-dots">
-        <div
-          className="absolute top-0 inset-x-0 h-24 pointer-events-none bg-linear-to-b from-background to-transparent"
-          aria-hidden="true"
-        />
-
+      {/* Main Content Area Below Hero (transparent so AmbientGridBackground shines through) */}
+      <div className="relative overflow-x-clip">
         <div className="relative z-10">
           <AboutMeSection
             identity={site.identity}
@@ -90,6 +85,7 @@ export default async function HomePage() {
             contact={site.contact}
             spotify={site.spotify}
           />
+
           <ContactCta contact={site.contact} identity={site.identity} />
         </div>
       </div>

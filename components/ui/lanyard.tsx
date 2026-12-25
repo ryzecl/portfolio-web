@@ -731,7 +731,7 @@ const paintBadgeBack = (
       ctx.fillText('in', iconCenterX, rowY);
     } else if (row.type === 'github') {
       ctx.fillStyle = '#e4e4e7';
-      ctx.font = '800 18px monospace, sans-serif';
+      ctx.font = '800 18px "Plus Jakarta Sans", system-ui, sans-serif';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText('</>', iconCenterX, rowY);

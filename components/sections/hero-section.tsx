@@ -124,7 +124,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
   return (
     <section
       ref={containerRef}
-      className="relative min-h-dvh w-full flex flex-col justify-center pt-20 pb-10 sm:pt-24 sm:pb-12 bg-background text-foreground overflow-hidden"
+      className="relative z-10 min-h-dvh w-full flex flex-col justify-center pt-20 pb-10 sm:pt-24 sm:pb-12 bg-background text-foreground overflow-hidden"
     >
       {/* MicroSlats Ambient Background: Desktop only, paused/unmounted when scrolled out of view */}
       {isMounted && !isMobile && isHeroVisible && (
@@ -151,8 +151,8 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
         aria-hidden="true"
       />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10 text-center sm:text-left my-auto">
-        <div className="max-w-5xl mx-auto sm:mx-0 flex flex-col items-center sm:items-start">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 w-full relative z-10 text-center sm:text-left my-auto">
+        <div className="w-full flex flex-col items-center sm:items-start">
           {/* Eyebrow / Intro Row */}
           <div className="flex flex-col sm:inline-flex sm:flex-row items-center justify-center sm:justify-start gap-2.5 sm:gap-4 mb-4 sm:mb-7">
             {/* Top on Mobile: Typing Greeting + I am */}
@@ -189,7 +189,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
           </div>
 
           {/* Main Headline: Semantic H1 for SEO & Mobile, Interactive TechText on Desktop */}
-          <div className="w-full py-1 flex justify-center sm:justify-start relative min-h-36 sm:min-h-22 md:min-h-28 lg:min-h-36 xl:min-h-40">
+          <div className="w-full py-1 flex justify-center sm:justify-start relative min-h-36 sm:min-h-22 md:min-h-28 lg:min-h-36 xl:min-h-44">
             {/* 1. Semantic H1: Always active on mobile, SSR/fallback on desktop before warm up */}
             <h1
               className={`w-full font-black tracking-tight text-foreground sm:uppercase select-none transition-opacity duration-500 ${
@@ -207,7 +207,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
               </span>
 
               {/* Desktop layout: single clean headline */}
-              <span className="hidden sm:block text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-[96px] font-black leading-none tracking-tight">
+              <span className="hidden sm:block text-5xl sm:text-6xl md:text-7xl lg:text-8xl xl:text-[104px] 2xl:text-[116px] font-black leading-none tracking-tight">
                 {headline}
               </span>
             </h1>
@@ -220,7 +220,7 @@ export function HeroSection({ hero, identity }: HeroSectionProps) {
                 }`}
                 aria-hidden="true"
               >
-                <div className="h-20 sm:h-22 md:h-28 lg:h-36 xl:h-40 w-full">
+                <div className="h-20 sm:h-22 md:h-28 lg:h-36 xl:h-44 w-full">
                   <TechText
                     text={headline}
                     align="left"

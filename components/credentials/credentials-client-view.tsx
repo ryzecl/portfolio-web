@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { CertificateItem, SkillGroup, SiteData } from '@/lib/types';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { Badge } from '@/components/ui/badge';
-import { DotBackground } from '@/components/ui/dot-background';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/components/ui/tabs';
 import { CertificateCard } from '@/components/credentials/certificate-card';
 import { TechStackCatalog } from '@/components/credentials/tech-stack-catalog';
@@ -86,9 +85,8 @@ export function CredentialsClientView({
   }, [allCertificates, selectedCategory, searchQuery]);
 
   return (
-    <div className="relative min-h-screen pt-32 sm:pt-40 pb-12 sm:pb-16 bg-background text-foreground overflow-hidden">
-      <DotBackground />
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 w-full relative z-10">
+    <div className="relative min-h-screen pt-32 sm:pt-40 bg-transparent text-foreground overflow-x-clip">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 pb-12 sm:pb-16 w-full relative z-10">
         {/* Page Header */}
         <div className="mb-12 space-y-4">
           <SectionHeading
@@ -294,11 +292,10 @@ export function CredentialsClientView({
             />
           </TabsContent>
         </Tabs>
+      </div>
 
-        {/* Global Footer CTA */}
-        <div className="mt-20 pt-10 border-t border-border">
-          <ContactCta contact={site.contact} identity={site.identity} />
-        </div>
+      <div className="relative z-10">
+        <ContactCta contact={site.contact} identity={site.identity} />
       </div>
 
       {/* Detail Dialog Popup */}

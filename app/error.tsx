@@ -3,7 +3,7 @@
 import React, { useEffect } from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { DotBackground } from '@/components/ui/dot-background';
+import { AmbientGridBackground } from '@/components/ui/ambient-grid-background';
 import { RefreshCw, Home, AlertTriangle } from 'lucide-react';
 
 interface ErrorProps {
@@ -17,9 +17,8 @@ export default function ErrorBoundary({ error, reset }: ErrorProps) {
   }, [error]);
 
   return (
-    <div className="relative min-h-[85vh] flex items-center justify-center p-4 sm:p-6 bg-background text-foreground overflow-hidden">
-      <DotBackground />
-
+    <div className="relative min-h-[85vh] flex items-center justify-center p-4 sm:p-6 bg-background text-foreground overflow-x-clip">
+      <AmbientGridBackground fixed={false} />
       <div className="relative z-10 w-full max-w-md mx-auto text-center space-y-6">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-amber-600 dark:text-amber-400 font-mono text-xs shadow-2xs">
           <AlertTriangle className="w-3.5 h-3.5" aria-hidden="true" />

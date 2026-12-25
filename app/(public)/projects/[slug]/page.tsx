@@ -10,7 +10,6 @@ import {
 } from '@/lib/queries';
 import { ProjectMediaViewer } from '@/components/projects/project-media-viewer';
 import { JsonLd } from '@/components/ui/json-ld';
-import { DotBackground } from '@/components/ui/dot-background';
 import { PageBreadcrumb } from '@/components/ui/page-breadcrumb';
 import { FormattedPoint } from '@/components/ui/dynamic-point-list';
 import { ContactCta } from '@/components/sections/contact-cta';
@@ -158,13 +157,10 @@ export default async function ProjectDetailPage({ params }: ProjectPageProps) {
   };
 
   return (
-    <div className="relative min-h-screen pt-28 sm:pt-36 bg-background text-foreground overflow-hidden">
-      {/* Precision Ambient Dot Grid Background */}
-      <DotBackground />
-
+    <div className="relative min-h-screen pt-28 sm:pt-36 bg-transparent text-foreground overflow-x-clip">
       <JsonLd data={projectSchema} />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16 relative z-10">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 space-y-12 sm:space-y-16 relative z-10">
         {/* Top Breadcrumb & Index Bar */}
         <PageBreadcrumb
           items={[

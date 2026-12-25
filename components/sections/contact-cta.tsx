@@ -100,7 +100,7 @@ export function ContactCta({
 
   return (
     <section ref={sectionRef} className="py-24 bg-transparent text-foreground" id="contact">
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10">
         <div ref={cardRef} className="relative rounded-3xl bg-surface border border-border p-8 sm:p-12 lg:p-16 flex flex-col md:flex-row md:items-center justify-between gap-10 shadow-sm overflow-hidden">
           {/* Ambient LiquidEther Fluid Simulation Background */}
           {mounted && isVisible && !prefersReducedMotion && (

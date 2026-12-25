@@ -233,7 +233,7 @@ export function AboutMeSection({
       id="about-me"
       className="py-16 sm:py-24 lg:py-28 bg-transparent text-foreground overflow-hidden"
     >
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10 sm:space-y-12">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 space-y-10 sm:space-y-12">
         {/* Section Header */}
         <div
           ref={headerRef}

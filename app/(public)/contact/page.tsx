@@ -4,7 +4,6 @@ import { getSiteData } from '@/lib/data';
 import { SectionHeading } from '@/components/ui/section-heading';
 import { ContactForm } from '@/components/contact/contact-form';
 import { ContactBento } from '@/components/contact/contact-bento';
-import { DotBackground } from '@/components/ui/dot-background';
 import { JsonLd } from '@/components/ui/json-ld';
 
 export const revalidate = 3600;
@@ -68,12 +67,10 @@ export default function ContactPage() {
   };
 
   return (
-    <div className="relative min-h-screen pt-32 pb-24 sm:pt-40 sm:pb-32 bg-background text-foreground overflow-hidden">
-      <DotBackground />
-
+    <div className="relative min-h-screen pt-32 pb-24 sm:pt-40 sm:pb-32 bg-transparent text-foreground overflow-x-clip">
       <JsonLd data={contactPageSchema} />
 
-      <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 space-y-12 sm:space-y-16 relative z-10">
+      <div className="max-w-site mx-auto px-4 sm:px-6 lg:px-10 space-y-12 sm:space-y-16 relative z-10">
         <SectionHeading
           as="h1"
           breadcrumb={[

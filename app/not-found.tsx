@@ -2,14 +2,13 @@
 import React from 'react';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
-import { DotBackground } from '@/components/ui/dot-background';
+import { AmbientGridBackground } from '@/components/ui/ambient-grid-background';
 import { ArrowLeft, FolderKanban, Terminal } from 'lucide-react';
 
 export default function NotFound() {
   return (
-    <div className="relative min-h-[85vh] flex items-center justify-center p-4 sm:p-6 bg-background text-foreground overflow-hidden">
-      <DotBackground />
-
+    <div className="relative min-h-[85vh] flex items-center justify-center p-4 sm:p-6 bg-background text-foreground overflow-x-clip">
+      <AmbientGridBackground fixed={false} />
       <div className="relative z-10 w-full max-w-md mx-auto text-center space-y-6">
         <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-surface border border-border text-accent font-mono text-xs shadow-2xs">
           <Terminal className="w-3.5 h-3.5" aria-hidden="true" />

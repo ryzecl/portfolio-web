@@ -176,7 +176,7 @@ export function CredentialsTeaser({
     <section
       ref={sectionRef}
       id="credentials-teaser"
-      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-8 max-w-7xl mx-auto w-full relative z-10"
+      className="py-16 sm:py-24 px-4 sm:px-6 lg:px-10 max-w-site mx-auto w-full relative z-10"
       aria-label="Licenses and Certifications"
     >
       {/* Section Header */}

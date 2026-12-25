@@ -219,7 +219,7 @@ export function TechStack({ contact, spotify, technologies = [] }: TechStackProp
   return (
     <section ref={sectionRef} className="py-16 sm:py-24 lg:py-32 bg-transparent text-foreground overflow-hidden space-y-12 sm:space-y-16" id="skills">
       {/* Section Header */}
-      <div ref={headerRef} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div ref={headerRef} className="max-w-site mx-auto px-4 sm:px-6 lg:px-10">
         <div className="space-y-3">
           <div className="flex items-center gap-2">
             <span className="w-2.5 h-2.5 rounded-full bg-accent" />
@@ -310,7 +310,7 @@ export function TechStack({ contact, spotify, technologies = [] }: TechStackProp
       </div>
 
       {/* Live GitHub Contributions Heatmap Card */}
-      <div ref={calendarRef} className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div ref={calendarRef} className="max-w-site mx-auto px-4 sm:px-6 lg:px-10">
         <GitHubCalendarCard username={username} githubUrl={githubUrl} spotify={spotify} />
       </div>
     </section>

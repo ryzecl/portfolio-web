@@ -46,9 +46,14 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
 
-  --font-sans: var(--font-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
-  --font-mono: var(--font-jetbrains-mono), 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  --font-jakarta: var(--font-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --container-site: 87.5rem;
+}
+
+@theme inline {
+  --font-sans: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-jakarta: var(--font-plus-jakarta-sans), 'Plus Jakarta Sans', ui-sans-serif, system-ui, sans-serif;
 }
 
 :root {
@@ -246,12 +251,6 @@ body {
 
 .animate-marquee-reverse {
   animation: marquee-reverse var(--duration, 35s) linear infinite;
-}
-
-/* Tech Dot Matrix Grid Pattern */
-.bg-tech-dots {
-  background-image: radial-gradient(circle, rgba(120, 120, 130, 0.2) 1.5px, transparent 1.5px);
-  background-size: 24px 24px;
 }
 
 /* Music Equalizer Animation */
